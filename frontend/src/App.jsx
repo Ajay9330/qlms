@@ -8,7 +8,7 @@ function App() {
   const dispatch=useDispatch();
   return (
     <>
-      <p className='btn ' onClick={()=>dispatch(increment())}>{count}</p>
+      <p className='btn btn-accent btn-outline' onClick={()=>dispatch(increment())}>{count}</p>
     </>
   )
 }
