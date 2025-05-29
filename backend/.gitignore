@@ -1,0 +1,32 @@
+# Gradle
+.gradle
+/build/
+/out/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Annotation Processing
+/generated/
+/kapt/
+/build/generated/
+
+# Local configuration
+.DS_Store
+Thumbs.db
+*.log
+local.properties
+.gradle-enterprise/
+.gradle-enterprise.xml
+
+# macOS specific (if applicable)
+.DS_Store
+
+# Windows specific (if applicable)
+Thumbs.db
+
+# Any other files you know are local to your setup
