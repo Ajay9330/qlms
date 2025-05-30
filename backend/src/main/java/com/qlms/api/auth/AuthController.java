@@ -77,31 +77,49 @@ public class AuthController {
     }
 
     @GetMapping("/refresh")
-public String refreshToken(HttpServletRequest request, HttpServletResponse response) {
-    String refreshToken = null;
-    for (Cookie cookie : request.getCookies()) {
-        if (cookie.getName().equals("refreshToken")) {
-            refreshToken = cookie.getValue();
-            break;
+    public String refreshToken(HttpServletRequest request, HttpServletResponse response) {
+        String refreshToken = null;
+        for (Cookie cookie : request.getCookies()) {
+            if (cookie.getName().equals("refreshToken")) {
+                refreshToken = cookie.getValue();
+                break;
+            }
         }
+
+        if (refreshToken == null || !jwtUtil.isTokenValid(refreshToken)) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return "Invalid or missing refresh token";
+        }
+
+        String email = jwtUtil.extractEmail(refreshToken);
+        var user = userRepo.findByEmail(email).orElseThrow();
+
+        String newAccessToken = jwtUtil.generateAccessToken(user);
+        Cookie accessCookie = new Cookie("accessToken", newAccessToken);
+        accessCookie.setHttpOnly(true);
+        accessCookie.setPath("/");
+        accessCookie.setMaxAge(15 * 60);
+        response.addCookie(accessCookie);
+
+        return "Access token refreshed";
     }
 
-    if (refreshToken == null || !jwtUtil.isTokenValid(refreshToken)) {
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        return "Invalid or missing refresh token";
+    @PostMapping("/logout")
+    public String logout(HttpServletResponse response) {
+        Cookie accessTokenCookie = new Cookie("accessToken", null);
+        accessTokenCookie.setHttpOnly(true);
+        accessTokenCookie.setPath("/");
+        accessTokenCookie.setMaxAge(0);
+
+        Cookie refreshTokenCookie = new Cookie("refreshToken", null);
+        refreshTokenCookie.setHttpOnly(true);
+        refreshTokenCookie.setPath("/");
+        refreshTokenCookie.setMaxAge(0);
+
+        response.addCookie(accessTokenCookie);
+        response.addCookie(refreshTokenCookie);
+
+        return "Logged out successfully";
     }
-
-    String email = jwtUtil.extractEmail(refreshToken);
-    var user = userRepo.findByEmail(email).orElseThrow();
-
-    String newAccessToken = jwtUtil.generateAccessToken(user);
-    Cookie accessCookie = new Cookie("accessToken", newAccessToken);
-    accessCookie.setHttpOnly(true);
-    accessCookie.setPath("/");
-    accessCookie.setMaxAge(15 * 60); // 15 min
-    response.addCookie(accessCookie);
-
-    return "Access token refreshed";
-}
 
 }
