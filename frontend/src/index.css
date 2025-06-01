@@ -1,2 +1,46 @@
 @import "tailwindcss";
-@plugin "daisyui";
+@plugin "daisyui" {
+    themes: all;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    @apply dark:bg-zinc-800 bg-[#f3f3f3];
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    @apply dark:bg-zinc-600 bg-[#c2c2c2];
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    @apply dark:bg-zinc-400 bg-zinc-400;
+  }
+  
+  ::-webkit-scrollbar-thumb:active {
+    @apply dark:bg-zinc-200 bg-zinc-500;
+  }
+  
+  
+  /* Sidebar */
+  .navlinks{
+      @apply font-bold bg-neutral-800 flex gap-3 text-lg  p-2  transition-all duration-200 items-center rounded-sm ; 
+      
+  }
+  .navlinks.active{
+      @apply  font-bold  btn-active bg-neutral;
+  }
+  .navlinks.navlinks.active span{
+    @apply  text-accent;
+  }
+  .navlinks.navlinks span{
+    @apply text-accent;
+  }
+  
+  /* animations */
+  @keyframes zoomout {
+      from{ scale: 0;}
+      to{scale: 1;}
+  }
