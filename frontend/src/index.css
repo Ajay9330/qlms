@@ -26,11 +26,11 @@
   
   /* Sidebar */
   .navlinks{
-      @apply font-bold bg-neutral-800 flex gap-3 text-lg  p-2  transition-all duration-200 items-center rounded-sm ; 
+      @apply font-bold bg-base-300  flex gap-3 text-lg  p-2  transition-all duration-200 items-center rounded-sm ; 
       
   }
   .navlinks.active{
-      @apply  font-bold  btn-active bg-neutral;
+      @apply  font-bold  btn-active bg-neutral ;
   }
   .navlinks.navlinks.active span{
     @apply  text-accent;

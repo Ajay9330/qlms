@@ -32,8 +32,19 @@ const authService = {
   },
 
   logout: () => {
+    
     console.log("Client-side logout handled. Token removed from localStorage.");
   },
+
+  getCurrentUser: async () => {
+    try {
+        const response = await axios.get(API_BASE_URL);
+        return response.data;
+    } catch (error) {
+        console.error("Failed to fetch current user (cookie-based):", error.response?.data || error.message);
+        return null;
+    }
+},
 };
 
 export default authService;
