@@ -59,16 +59,15 @@ public class AuthController {
         String accessToken = jwtUtil.generateAccessToken(user);
         String refreshToken = jwtUtil.generateRefreshToken(user);
 
-        // Set cookies
         Cookie accessCookie = new Cookie("accessToken", accessToken);
         accessCookie.setHttpOnly(true);
         accessCookie.setPath("/");
-        accessCookie.setMaxAge(15 * 60); // 15 mins
+        accessCookie.setMaxAge(15 * 60); 
 
         Cookie refreshCookie = new Cookie("refreshToken", refreshToken);
         refreshCookie.setHttpOnly(true);
         refreshCookie.setPath("/");
-        refreshCookie.setMaxAge(7 * 24 * 60 * 60); // 7 days
+        refreshCookie.setMaxAge(7 * 24 * 60 * 60); 
 
         response.addCookie(accessCookie);
         response.addCookie(refreshCookie);
@@ -120,6 +119,58 @@ public class AuthController {
         response.addCookie(refreshTokenCookie);
 
         return "Logged out successfully";
+    }
+
+    @PostMapping("/admin/signup")
+    public String adminSignup(@RequestBody StudentSignupPayload payload) {
+        if (userRepo.existsByRole(Role.ADMIN)) {
+            return "Admin already exists. Registration denied.";
+        }
+
+        if (userRepo.existsByEmail(payload.getEmail())) {
+            return "Email already exists!";
+        }
+
+        User user = new User();
+        user.setEmail(payload.getEmail());
+        user.setPassword(passwordEncoder.encode(payload.getPassword()));
+        user.setRole(Role.ADMIN);
+        user.setEnabled(true);
+
+        userRepo.save(user);
+        return "Admin signup successful!";
+    }
+
+    @PostMapping("/admin/login")
+    public String adminLogin(@RequestBody StudentLoginPayload payload, HttpServletResponse response) {
+        User user = userRepo.findByEmail(payload.getEmail())
+                .orElseThrow(() -> new RuntimeException("Invalid credentials"));
+
+        if (user.getRole() != Role.ADMIN) {
+            return "Access denied: not an admin.";
+        }
+
+        if (!passwordEncoder.matches(payload.getPassword(), user.getPassword())) {
+            throw new RuntimeException("Invalid credentials");
+        }
+
+        String accessToken = jwtUtil.generateAccessToken(user);
+        String refreshToken = jwtUtil.generateRefreshToken(user);
+
+        Cookie accessCookie = new Cookie("accessToken", accessToken);
+        accessCookie.setHttpOnly(true);
+        accessCookie.setPath("/");
+        accessCookie.setMaxAge(15 * 60);
+
+        Cookie refreshCookie = new Cookie("refreshToken", refreshToken);
+        refreshCookie.setHttpOnly(true);
+        refreshCookie.setPath("/");
+        refreshCookie.setMaxAge(7 * 24 * 60 * 60);
+
+        response.addCookie(accessCookie);
+        response.addCookie(refreshCookie);
+
+        return "Admin login successful";
     }
 
 }
