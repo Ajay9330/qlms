@@ -1,57 +1,86 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
     loginRequest,
     loginSuccess,
     loginFailure,
     selectAuthLoading,
-    selectAuthError,
+    selectAuthErrorMessage,
+    selectAuthSuccessMessage,
+    selectAuthInfoMessage,
+    setErrorMessage,
+    clearMessages,
 } from '../appstore/slices/authSlice';
 import authService from '../services/authService';
 
 const Login = () => {
     const dispatch = useDispatch();
     const isLoading = useSelector(selectAuthLoading);
-    const reduxError = useSelector(selectAuthError);
+    const errorMessage = useSelector(selectAuthErrorMessage);
+    const successMessage = useSelector(selectAuthSuccessMessage);
+    const infoMessage = useSelector(selectAuthInfoMessage);
 
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [localValidationError, setLocalValidationError] = useState('');
+
+    useEffect(() => {
+        let timer;
+        if (errorMessage || successMessage || infoMessage) {
+            timer = setTimeout(() => {
+                dispatch(clearMessages());
+            }, 2000);
+        }
+        return () => clearTimeout(timer);
+    }, [errorMessage, successMessage, infoMessage, dispatch]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        setLocalValidationError('');
         dispatch(loginRequest());
 
         if (!username || !password) {
-            setLocalValidationError('Please enter both username and password.');
-            dispatch(loginFailure(null));
+            dispatch(setErrorMessage('Please enter both username and password.'));
             return;
         }
 
         try {
             const response = await authService.login(username, password);
             localStorage.setItem('authToken', response.token);
-            dispatch(loginSuccess(response));
+            dispatch(loginSuccess({
+                userEmail: response.email,
+                name: response.displayName,
+                imageUrl: response.imageUrl,
+                isProfileCompleted: response.isProfileCompleted,
+                role: response.role,
+                message: "Logged in successfully!"
+            }));
         } catch (err) {
-            const errorMessage = err.response?.data?.message || err.message || 'Login failed. Please try again.';
-            dispatch(loginFailure(errorMessage));
+            const message = err.response?.data?.message || err.message || 'Login failed. Please try again.';
+            dispatch(loginFailure(message));
         }
     };
 
     return (
-        <div className=" flex items-center justify-center  p-4">
+        <div className=" flex items-center justify-center p-4">
             <div className="card w-full max-w-md bg-base-100 shadow-xl">
                 <div className="card-body">
                     <h2 className="card-title text-4xl font-extrabold text-center mb-8 justify-center">
                         Welcome Back!
                     </h2>
 
-                    {(localValidationError || reduxError) && (
+                    {errorMessage && (
                         <div role="alert" className="alert alert-error toast toast-end">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                            <span>{localValidationError || reduxError}</span>
+                            <span>{errorMessage}</span>
+                        </div>
+                    )}
+                    {successMessage && (
+                        <div role="alert" className="alert alert-success toast toast-end">
+                            <span>{successMessage}</span>
+                        </div>
+                    )}
+                    {infoMessage && (
+                        <div role="alert" className="alert alert-info toast toast-end">
+                            <span>{infoMessage}</span>
                         </div>
                     )}
 
@@ -101,8 +130,6 @@ const Login = () => {
                             </button>
                         </div>
                     </form>
-
-
                 </div>
             </div>
         </div>
