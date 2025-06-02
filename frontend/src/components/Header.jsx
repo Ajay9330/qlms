@@ -1,13 +1,25 @@
 import React from "react";
 import { useDispatch, useSelector } from 'react-redux';
 import { toggleTheme, selectIsDark,toggleSidebar, selectIsSidebarOpen } from '../appstore/slices/uiSlice'; // Import from uiSlice
+<<<<<<< HEAD
 import { selectUser } from "../appstore/slices/authSlice";
+=======
+import { logout, selectIsAuthenticated, selectIsProfileCompleted, selectUserImageUrl } from "../appstore/slices/authSlice";
+import { Link } from "react-router";
+>>>>>>> 7511e192d31bd9eecd8a83e4f82854c72f2a8ad0
 
 export const Header = () => {
   const dispatch = useDispatch();
   const isDark = useSelector(selectIsDark); 
+<<<<<<< HEAD
   const isloggedIn=useSelector(selectUser);
   const isSidebarOpen=useSelector(selectIsSidebarOpen);
+=======
+  const isAuthenticated=useSelector(selectIsAuthenticated);
+  const isProfileCompleted=useSelector(selectIsProfileCompleted);
+  const isSidebarOpen=useSelector(selectIsSidebarOpen);
+  const imgUrl=useSelector(selectUserImageUrl);
+>>>>>>> 7511e192d31bd9eecd8a83e4f82854c72f2a8ad0
 
   const handleChange = () => {
     dispatch(toggleTheme()); 
@@ -16,6 +28,10 @@ export const Header = () => {
   return (
     <nav className=" bg-base-100 shadow-sm  ">
       <div className="navbar p-0 min-h-min h-15 px-2 ">
+<<<<<<< HEAD
+=======
+      { isProfileCompleted &&
+>>>>>>> 7511e192d31bd9eecd8a83e4f82854c72f2a8ad0
       <label className="btn btn-circle swap swap-rotate">
         {/* this hidden checkbox controls the state */}
         <input checked={isSidebarOpen} onChange={()=>dispatch(toggleSidebar())} type="checkbox" />
@@ -41,8 +57,14 @@ export const Header = () => {
             points="400 145.49 366.51 112 256 222.51 145.49 112 112 145.49 222.51 256 112 366.51 145.49 400 256 289.49 366.51 400 400 366.51 289.49 256 400 145.49" />
         </svg>
         </label>
+<<<<<<< HEAD
         <div className="flex-1 p-2">
           <a className="btn text-xl">QLMS</a>
+=======
+        }
+        <div className="flex-1 p-2">
+          <Link className="btn text-xl" to='/'>QLMS</Link>
+>>>>>>> 7511e192d31bd9eecd8a83e4f82854c72f2a8ad0
         </div>
         <div className="flex gap-2">
           <label className="btn btn-circle swap swap-rotate">
@@ -70,6 +92,7 @@ export const Header = () => {
               <path d="M21.64,13a1,1,0,0,0-1.05-.14,8.05,8.05,0,0,1-3.37.73A8.15,8.15,0,0,1,9.08,5.49a8.59,8.59,0,0,1,.25-2A1,1,0,0,0,8,2.36,10.14,10.14,0,1,0,22,14.05,1,1,0,0,0,21.64,13Zm-9.5,6.69A8.14,8.14,0,0,1,7.08,5.22v.27A10.15,10.15,0,0,0,17.22,15.63a9.79,9.79,0,0,0,2.1-.22A8.11,8.11,0,0,1,12.14,19.73Z" />
             </svg>
           </label>
+<<<<<<< HEAD
           { isloggedIn &&
           <div className="dropdown dropdown-end">
             <div
@@ -81,6 +104,19 @@ export const Header = () => {
                 <img
                   alt="Tailwind CSS Navbar component"
                   src="https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp"
+=======
+          { isAuthenticated &&
+          <div className="dropdown  dropdown-end">
+            <div
+              tabIndex={0}
+              role="button"
+              className="btn  btn-circle avatar"
+            >
+              <div className="w-8 rounded-full">
+                <img
+                  alt="?"
+                  src={imgUrl}
+>>>>>>> 7511e192d31bd9eecd8a83e4f82854c72f2a8ad0
                 />
               </div>
             </div>
@@ -89,6 +125,7 @@ export const Header = () => {
               className="menu menu-sm dropdown-content bg-base-100 rounded-box z-[1] mt-3 w-52 p-2 shadow"
             >
               <li>
+<<<<<<< HEAD
                 <a className="justify-between">
                   Profile
                   <span className="badge">New</span>
@@ -96,6 +133,15 @@ export const Header = () => {
               </li>
               <li>
                 <a>Logout</a>
+=======
+                <Link className="justify-between" to='/profile'>
+                  Profile
+                  <span className="badge">New</span>
+                </Link>
+              </li>
+              <li>
+                <button onClick={()=>dispatch(logout())}>Logout</button>
+>>>>>>> 7511e192d31bd9eecd8a83e4f82854c72f2a8ad0
               </li>
             </ul>
           </div>
