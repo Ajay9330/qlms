@@ -6,6 +6,8 @@ import { selectAuthLoading, selectUserRole } from './appstore/slices/authSlice';
 import { useSelector } from 'react-redux';
 import { UserProfile } from './pages/UserProfile';
 import Dashboard from './components/Dashboard';
+import  { ApproveUsers } from './pages/admin/ApproveUsers';
+import { ManageUsers } from './pages/admin/ManageUsers';
 
 const NotFound = () => <p>404 - Not Found</p>;
 
@@ -17,11 +19,11 @@ function App() {
   useEffect(()=>{
     
   })
-  if(loading){
-    return <p>
-      loading
-    </p>
-  }
+  // if(loading){
+  //   return <p>
+  //     loading
+  //   </p>
+  // }
 
   return (
     <div className='bg-primary h-screen'>
@@ -31,7 +33,7 @@ function App() {
             <>
               <Route index element={<Dashboard/>} />
               <Route path="manage" element={<p>Admin Manage Page</p>} />
-              <Route path="settings" element={<p>Admin Settings Page</p>} />
+              <Route path="add" element={<ManageUsers/>} />
             </>
           )}
           {userRole === 'teacher' && (
