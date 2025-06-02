@@ -24,15 +24,21 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private boolean enabled = true;
+
     @Column(unique = true)
     private String email;
-
+    
     private String password;
 
     @Enumerated(EnumType.STRING)
     private Role role;
 
-    private boolean enabled = true;
+    private String name;
+
+    private String imageURL;
+
+    private boolean profileCompleted;
 
 }
 
