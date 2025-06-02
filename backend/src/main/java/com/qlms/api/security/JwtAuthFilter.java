@@ -1,9 +1,11 @@
 package com.qlms.api.security;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
@@ -28,24 +30,33 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private UserRepository userRepository;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
+protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+                                FilterChain filterChain) throws ServletException, IOException {
 
-        String token = extractTokenFromCookies(request);
-
-        if (token != null && jwtUtil.isTokenValid(token)) {
-            String email = jwtUtil.extractEmail(token);
-            var user = userRepository.findByEmail(email).orElse(null);
-
-            if (user != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                var auth = new UsernamePasswordAuthenticationToken(user, null, null);
-                auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(auth);
-            }
-        }
-
+    if (request.getRequestURI().startsWith("/api/auth/signup") || request.getRequestURI().startsWith("/api/auth/login")) {
         filterChain.doFilter(request, response);
+        return;
     }
+
+    String token = extractTokenFromCookies(request);
+    if (token != null && jwtUtil.isTokenValid(token)) {
+        String email = jwtUtil.extractEmail(token);
+        var user = userRepository.findByEmail(email).orElse(null);
+
+        if (user != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            var authorities = List.of(
+                new SimpleGrantedAuthority("ROLE_" + user.getRole().name())
+            );
+
+            var auth = new UsernamePasswordAuthenticationToken(user, null, authorities);
+            auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+            SecurityContextHolder.getContext().setAuthentication(auth);
+        }
+    }
+
+    filterChain.doFilter(request, response);
+}
+
 
     private String extractTokenFromCookies(HttpServletRequest request) {
         if (request.getCookies() == null) return null;
