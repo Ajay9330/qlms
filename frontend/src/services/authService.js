@@ -32,10 +32,6 @@ const authService = {
   },
 
   logout: () => {
-<<<<<<< HEAD
-    console.log("Client-side logout handled. Token removed from localStorage.");
-  },
-=======
     
     console.log("Client-side logout handled. Token removed from localStorage.");
   },
@@ -49,7 +45,6 @@ const authService = {
         return null;
     }
 },
->>>>>>> 7511e192d31bd9eecd8a83e4f82854c72f2a8ad0
 };
 
 export default authService;
