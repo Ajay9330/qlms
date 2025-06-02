@@ -1,0 +1,95 @@
+{
+    "pendingUsers": [
+      {
+        "_id": "654321abcdef",
+        "email": "john.doe@example.com",
+        "role": "student",
+        "name": "John Doe",
+        "imageUrl": "https://i.pravatar.cc/150?img=68",
+        "enabled": false,
+        "isProfileCompleted": true,
+        "registeredOn": "2025-05-20T10:00:00Z"
+      },
+      {
+        "_id": "abcdef123456",
+        "email": "jane.smith@example.com",
+        "role": "teacher",
+        "name": "Jane Smith",
+        "imageUrl": "https://i.pravatar.cc/150?img=32",
+        "enabled": false,
+        "isProfileCompleted": false,
+        "registeredOn": "2025-05-21T11:30:00Z"
+      },
+      {
+        "_id": "fedcba654321",
+        "email": "alice.johnson@example.com",
+        "role": "student",
+        "name": "Alice Johnson",
+        "imageUrl": "https://i.pravatar.cc/150?img=47",
+        "enabled": false,
+        "isProfileCompleted": true,
+        "registeredOn": "2025-05-22T09:15:00Z"
+      }
+    ],
+    "approvedUsers": [
+      {
+        "_id": "approved001",
+        "email": "manager.alpha@example.com",
+        "role": "admin",
+        "name": "Manager Alpha",
+        "imageUrl": "https://i.pravatar.cc/150?img=3",
+        "enabled": true,
+        "isProfileCompleted": true,
+        "registeredOn": "2024-01-15T08:00:00Z",
+        "approvedAt": "2024-01-16T10:00:00Z"
+      },
+      {
+        "_id": "approved002",
+        "email": "team.lead@example.com",
+        "role": "teacher",
+        "name": "Team Lead",
+        "imageUrl": "https://i.pravatar.cc/150?img=50",
+        "enabled": true,
+        "isProfileCompleted": true,
+        "registeredOn": "2024-02-01T09:00:00Z",
+        "approvedAt": "2024-02-02T11:00:00Z"
+      },
+      {
+        "_id": "approved003",
+        "email": "senior.dev@example.com",
+        "role": "student",
+        "name": "Senior Dev",
+        "imageUrl": "https://i.pravatar.cc/150?img=25",
+        "enabled": true,
+        "isProfileCompleted": true,
+        "registeredOn": "2024-03-10T14:00:00Z",
+        "approvedAt": "2024-03-11T16:00:00Z"
+      }
+    ],
+    "rejectedUsers": [
+      {
+        "_id": "rejected001",
+        "email": "spam.user@example.com",
+        "role": "unknown",
+        "name": "Spam User",
+        "imageUrl": "https://i.pravatar.cc/150?img=15",
+        "enabled": false,
+        "isProfileCompleted": false,
+        "registeredOn": "2024-04-01T10:00:00Z",
+        "rejectedAt": "2024-04-01T10:30:00Z",
+        "reason": "Spam registration"
+      },
+      {
+        "_id": "rejected002",
+        "email": "test.account@example.com",
+        "role": "tester",
+        "name": "Test Account",
+        "imageUrl": "https://i.pravatar.cc/150?img=20",
+        "enabled": false,
+        "isProfileCompleted": true,
+        "registeredOn": "2024-04-05T12:00:00Z",
+        "rejectedAt": "2024-04-05T12:15:00Z",
+        "reason": "Internal test account, not for production"
+      }
+    ]
+  }
