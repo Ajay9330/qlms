@@ -44,3 +44,25 @@
       from{ scale: 0;}
       to{scale: 1;}
   }
+
+
+@keyframes loaderAnim {
+  0% {
+    color: #2563eb;
+  }
+  20% {
+    color: #dc2626;
+  }
+  40% {
+    color: #eab308; 
+  }
+  60% {
+    color: #16a34a;
+  }
+  80% {
+    color: #0ea5e9; 
+  }
+  100% {
+    color: #2563eb; 
+  }
+}
