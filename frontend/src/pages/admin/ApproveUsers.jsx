@@ -12,6 +12,8 @@ export const ApproveUsers = () => {
   const dispatch = useDispatch();
   const isLoading = useSelector((state) => state.ui.isLoading);
 
+  const [usingDummyData, setUsingDummyData] = useState(false);
+
   useEffect(() => {
     fetchPendingUsers();
   }, []);
@@ -21,12 +23,15 @@ export const ApproveUsers = () => {
     setError(null);
     try {
       const users = await adminService.getPendingUsers();
-      setPendingUsers(users);
+      setPendingUsers(users.filter(user => !user.isApproved));
+      setUsingDummyData(false);
     } catch (err) {
-      console.error('API call failed:', err);
-      setPendingUsers(dummyData.pendingUsers);
-      console.log('Using dummy pending users:', dummyData.pendingUsers);
-      // setError('Failed to fetch pending users from API. Displaying dummy data.');
+      console.error('API call failed to fetch pending users:', err);
+      const filteredDummyPending = dummyData.pendingUsers.filter(user => !user.isApproved);
+      setPendingUsers(filteredDummyPending);
+      setUsingDummyData(true);
+      console.warn('Using dummy pending users due to API failure:', filteredDummyPending);
+      setError('Failed to fetch pending users from API. Displaying local dummy data.');
     } finally {
       dispatch(toggleLoading(false));
     }
@@ -34,8 +39,9 @@ export const ApproveUsers = () => {
 
   const handleApprove = async (userId) => {
     setActionLoadingId(userId);
+    setError(null);
     try {
-      if (pendingUsers === dummyData.pendingUsers) {
+      if (usingDummyData) {
         console.log(`Simulating approval for dummy user: ${userId}`);
         await new Promise(resolve => setTimeout(resolve, 500));
       } else {
@@ -45,7 +51,7 @@ export const ApproveUsers = () => {
       console.log(`User ${userId} approved successfully.`);
     } catch (err) {
       setError('Failed to approve user. Please try again.');
-      console.error(err);
+      console.error('Error approving user:', err);
     } finally {
       setActionLoadingId(null);
     }
@@ -53,8 +59,9 @@ export const ApproveUsers = () => {
 
   const handleReject = async (userId) => {
     setActionLoadingId(userId);
+    setError(null);
     try {
-      if (pendingUsers === dummyData.pendingUsers) {
+      if (usingDummyData) {
         console.log(`Simulating rejection for dummy user: ${userId}`);
         await new Promise(resolve => setTimeout(resolve, 500));
       } else {
@@ -64,7 +71,7 @@ export const ApproveUsers = () => {
       console.log(`User ${userId} rejected successfully.`);
     } catch (err) {
       setError('Failed to reject user. Please try again.');
-      console.error(err);
+      console.error('Error rejecting user:', err);
     } finally {
       setActionLoadingId(null);
     }
@@ -72,24 +79,21 @@ export const ApproveUsers = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[calc(100vh-64px)] bg-base-100 text-base-content text-xl">
+      <div className="flex items-center justify-center min-h-[400px] bg-base-100 text-base-content text-xl">
         <span className="loading loading-spinner loading-lg mr-2"></span>
         Loading pending users...
       </div>
     );
   }
 
-  if (error) {
-    return (
-      <div className="flex items-center justify-center min-h-[calc(100vh-64px)] bg-error text-error-content p-4 rounded-lg m-4">
-        <span className="material-symbols-outlined mr-2">error</span>
-        {error}
-      </div>
-    );
-  }
-
   return (
-    <div className="container mx-auto p-4 bg-base-100 text-base-content min-h-[calc(100vh-64px)]">
+    <div className="p-6 bg-base-100 rounded-box shadow-lg min-h-[400px]">
+      {error && (
+        <div className="alert alert-error text-error-content mb-4 flex items-center">
+          <span className="material-symbols-outlined mr-2">error</span>
+          <span>{error}</span>
+        </div>
+      )}
 
       {pendingUsers.length === 0 ? (
         <div className="text-center text-lg text-neutral-content p-8 rounded-lg bg-base-200 shadow-md">
@@ -100,8 +104,8 @@ export const ApproveUsers = () => {
         <div className="overflow-x-auto shadow-xl rounded-box">
           <table className="table w-full table-zebra">
             <thead>
-              <tr>
-                <th className="text-lg text-primary">User</th> {/* Combined name and email */}
+              <tr className='bg-base-300'>
+                <th className="text-lg text-primary">User</th>
                 <th className="text-lg text-primary">Role</th>
                 <th className="text-lg text-primary">Profile Completed</th>
                 <th className="text-lg text-primary">Registered On</th>
@@ -126,11 +130,11 @@ export const ApproveUsers = () => {
                   </td>
                   <td className="capitalize">{user.role || 'N/A'}</td>
                   <td>
-                    {user.isProfileCompleted ? (
-                      <span className="badge badge-success badge-sm">Yes</span>
-                    ) : (
-                      <span className="badge badge-warning badge-sm">No</span>
-                    )}
+                      {user.isProfileCompleted ? (
+                        <span className="badge badge-success badge-sm">Yes</span>
+                      ) : (
+                        <span className="badge badge-warning badge-sm">No</span>
+                      )}
                   </td>
                   <td>{new Date(user.registeredOn).toLocaleDateString()}</td>
                   <td className="text-center">

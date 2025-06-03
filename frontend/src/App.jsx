@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Routes, Route, Outlet } from 'react-router';
 import Layout from './pages/Layout';
 import Login from './components/Login';
-import { selectAuthLoading, selectUserRole } from './appstore/slices/authSlice';
+import { selectAuthLoading, selectIsAuthenticated, selectUserRole } from './appstore/slices/authSlice';
 import { useSelector } from 'react-redux';
 import { UserProfile } from './pages/UserProfile';
 import Dashboard from './components/Dashboard';
@@ -15,6 +15,7 @@ const NotFound = () => <p>404 - Not Found</p>;
 function App() {
   const userRole = useSelector(selectUserRole);
   const loading = useSelector(selectAuthLoading);
+  const isAutheticated = useSelector(selectIsAuthenticated);
   useEffect(()=>{
     
   })

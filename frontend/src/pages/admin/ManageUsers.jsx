@@ -1,9 +1,32 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ApproveUsers } from './ApproveUsers';
 import dummyData from '../../data/dummyData.json';
 
 const ApprovedUsersTable = () => {
-  const approvedUsers = dummyData.approvedUsers;
+  const [localApprovedUsers, setLocalApprovedUsers] = useState([]);
+  const [toggleLoadingId, setToggleLoadingId] = useState(null);
+
+  useEffect(() => {
+    setLocalApprovedUsers([...dummyData.approvedUsers]);
+  }, []);
+
+  const handleToggleStatus = async (userId, currentStatus) => {
+    setToggleLoadingId(userId);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      setLocalApprovedUsers(prevUsers =>
+        prevUsers.map(user =>
+          user._id === userId ? { ...user, enabled: !currentStatus } : user
+        )
+      );
+      console.log(`User ${userId} status toggled to ${!currentStatus}`);
+    } catch (error) {
+      console.error('Failed to toggle user status:', error);
+    } finally {
+      setToggleLoadingId(null);
+    }
+  };
 
   return (
     <div className="overflow-x-auto shadow-xl rounded-box">
@@ -13,18 +36,17 @@ const ApprovedUsersTable = () => {
             <th className="text-lg text-primary">User</th>
             <th className="text-lg text-primary">Role</th>
             <th className="text-lg text-primary">Profile Completed</th>
-            <th className="text-lg text-primary">Status</th> {/* Enabled/Disabled */}
             <th className="text-lg text-primary">Registered On</th>
-            <th className="text-lg text-primary">Approved On</th>
+            <th className="text-lg text-primary text-center">Status</th>
           </tr>
         </thead>
         <tbody>
-          {approvedUsers.length === 0 ? (
+          {localApprovedUsers.length === 0 ? (
             <tr>
-              <td colSpan="6" className="text-center py-4 text-neutral-content">No approved users found.</td>
+              <td colSpan="5" className="text-center py-4 text-neutral-content">No approved users found.</td>
             </tr>
           ) : (
-            approvedUsers.map(user => (
+            localApprovedUsers.map(user => (
               <tr key={user._id}>
                 <td>
                   <div className="flex items-center gap-3">
@@ -47,15 +69,16 @@ const ApprovedUsersTable = () => {
                     <span className="badge badge-warning badge-sm">No</span>
                   )}
                 </td>
-                <td>
-                  {user.enabled ? (
-                    <span className="badge badge-success badge-sm">Enabled</span>
-                  ) : (
-                    <span className="badge badge-error badge-sm">Disabled</span>
-                  )}
-                </td>
                 <td>{new Date(user.registeredOn).toLocaleDateString()}</td>
-                <td>{user.approvedAt ? new Date(user.approvedAt).toLocaleDateString() : 'N/A'}</td>
+                <td className="text-center">
+                  <input
+                    type="checkbox"
+                    className="toggle toggle-success"
+                    checked={user.enabled}
+                    onChange={() => handleToggleStatus(user._id, user.enabled)}
+                    disabled={toggleLoadingId === user._id}
+                  />
+                </td>
               </tr>
             ))
           )}
@@ -77,15 +100,12 @@ const RejectedUsersTable = () => {
             <th className="text-lg text-primary">Role</th>
             <th className="text-lg text-primary">Profile Completed</th>
             <th className="text-lg text-primary">Registered On</th>
-            {/* Added these two headers */}
-            <th className="text-lg text-primary">Rejected On</th>
-            <th className="text-lg text-primary">Reason</th>
           </tr>
         </thead>
         <tbody>
           {rejectedUsers.length === 0 ? (
             <tr>
-              <td colSpan="6" className="text-center py-4 text-neutral-content">No rejected users found.</td>
+              <td colSpan="4" className="text-center py-4 text-neutral-content">No rejected users found.</td>
             </tr>
           ) : (
             rejectedUsers.map(user => (
@@ -112,9 +132,6 @@ const RejectedUsersTable = () => {
                   )}
                 </td>
                 <td>{new Date(user.registeredOn).toLocaleDateString()}</td>
-                {/* Ensure these match the new headers */}
-                <td>{user.rejectedAt ? new Date(user.rejectedAt).toLocaleDateString() : 'N/A'}</td>
-                <td>{user.reason || 'No reason provided'}</td>
               </tr>
             ))
           )}
@@ -153,7 +170,7 @@ export const ManageUsers = () => {
   };
 
   return (
-    <div className="container mx-auto p-4 bg-base-100 text-base-content min-h-[calc(100vh-64px)]">
+    <div className="container mx-auto p-4 text-base-content min-h-[calc(100vh-64px)]">
       <h2 className="text-4xl font-bold mb-8 text-center text-primary">User Management</h2>
 
       <div className="flex justify-center mb-8">
