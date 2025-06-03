@@ -23,9 +23,11 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private boolean enabled = true;
+
     @Column(unique = true)
     private String email;
-
+    
     private String password;
 
     @Enumerated(EnumType.STRING)
@@ -34,4 +36,11 @@ public class User {
     @Column(nullable = false)
     private boolean approved = false;
 
+    private String name;
+
+    private String imageURL;
+
+    private boolean profileCompleted;
+
 }
+
