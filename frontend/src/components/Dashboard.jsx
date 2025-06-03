@@ -49,7 +49,7 @@ const Dashboard = () => {
             className="w-20 h-20 sm:w-24 sm:h-24 rounded-full mb-4 object-cover border-4 border-primary"
           />
         ) : (
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full mb-4 bg-gray-300 flex items-center justify-center text-4xl sm:text-5xl text-gray-600">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full mb-4  flex items-center justify-center text-4xl sm:text-5xl ">
             {userName ? userName.charAt(0).toUpperCase() : 'U'}
           </div>
         )}

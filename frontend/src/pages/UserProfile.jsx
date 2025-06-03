@@ -66,7 +66,7 @@ export const UserProfile = () => {
     : 'U';
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] p-4 bg-primary text-white">
+    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] p-4 bg-primary ">
       <div className="bg-base-200 p-8 rounded-lg shadow-xl w-full max-w-md">
         <h2 className="text-3xl font-bold text-center mb-6">User Profile</h2>
 
