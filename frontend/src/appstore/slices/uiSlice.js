@@ -11,7 +11,8 @@ const getInitialTheme = () => {
 
 const initialState = {
   isDark: getInitialTheme(),
-  isSidebarOpen:false
+  isSidebarOpen: false,
+  isLoading: false
 };
 
 const uiSlice = createSlice({
@@ -25,17 +26,20 @@ const uiSlice = createSlice({
     setTheme: (state, action) => {
       state.isDark = action.payload;
       localStorage.setItem('isDark',state.isDark);
-
     },
-    toggleSidebar: (state)=>{
+    toggleSidebar: (state) => {
       state.isSidebarOpen = !state.isSidebarOpen;
+    },
+    toggleLoading: (state, action) => {
+      state.isLoading = action.payload;
     }
   },
 });
 
-export const { toggleTheme, setTheme, toggleSidebar } = uiSlice.actions;
+export const { toggleTheme, setTheme, toggleSidebar, toggleLoading } = uiSlice.actions;
 
 export default uiSlice.reducer;
 
 export const selectIsDark = (state) => state.ui.isDark;
-export const selectIsSidebarOpen=(state)=>state.ui.isSidebarOpen;
+export const selectIsSidebarOpen = (state) => state.ui.isSidebarOpen;
+export const selectIsLoading = (state) => state.ui.isLoading;

@@ -1,6 +1,11 @@
 package com.qlms.api.auth;
 
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -42,6 +47,7 @@ public class AuthController {
         user.setEmail(payload.getEmail());
         user.setPassword(passwordEncoder.encode(payload.getPassword()));
         user.setRole(Role.STUDENT);
+        user.setApproved(false);
 
         userRepo.save(user);
         return "Signup successful!";
@@ -62,12 +68,12 @@ public class AuthController {
         Cookie accessCookie = new Cookie("accessToken", accessToken);
         accessCookie.setHttpOnly(true);
         accessCookie.setPath("/");
-        accessCookie.setMaxAge(15 * 60); 
+        accessCookie.setMaxAge(60 * 60);
 
         Cookie refreshCookie = new Cookie("refreshToken", refreshToken);
         refreshCookie.setHttpOnly(true);
         refreshCookie.setPath("/");
-        refreshCookie.setMaxAge(7 * 24 * 60 * 60); 
+        refreshCookie.setMaxAge(7 * 24 * 60 * 60);
 
         response.addCookie(accessCookie);
         response.addCookie(refreshCookie);
@@ -135,7 +141,7 @@ public class AuthController {
         user.setEmail(payload.getEmail());
         user.setPassword(passwordEncoder.encode(payload.getPassword()));
         user.setRole(Role.ADMIN);
-        user.setEnabled(true);
+        user.setApproved(true);
 
         userRepo.save(user);
         return "Admin signup successful!";
@@ -160,7 +166,7 @@ public class AuthController {
         Cookie accessCookie = new Cookie("accessToken", accessToken);
         accessCookie.setHttpOnly(true);
         accessCookie.setPath("/");
-        accessCookie.setMaxAge(15 * 60);
+        accessCookie.setMaxAge(60 * 60);
 
         Cookie refreshCookie = new Cookie("refreshToken", refreshToken);
         refreshCookie.setHttpOnly(true);
@@ -171,6 +177,27 @@ public class AuthController {
         response.addCookie(refreshCookie);
 
         return "Admin login successful";
+    }
+
+    @PostMapping("/admin/approve-user")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String approveUser(@RequestBody Map<String, String> payload) {
+        String email = payload.get("email");
+        User user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setApproved(true);
+        userRepo.save(user);
+
+        return "User approved successfully";
+    }
+
+    @GetMapping("/admin/pending-users")
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<User> getPendingUsers() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        System.out.println("Authenticated user roles: " + auth.getAuthorities());
+        return userRepo.findByApprovedFalse();
     }
 
 }
