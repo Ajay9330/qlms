@@ -8,6 +8,7 @@ import { UserProfile } from './pages/UserProfile';
 import Dashboard from './components/Dashboard';
 import  { ApproveUsers } from './pages/admin/ApproveUsers';
 import { ManageUsers } from './pages/admin/ManageUsers';
+import FeedbackList from './components/FeedbackList';
 
 const NotFound = () => <p>404 - Not Found</p>;
 
@@ -17,11 +18,7 @@ function App() {
   useEffect(()=>{
     
   })
-  // if(loading){
-  //   return <p>
-  //     loading
-  //   </p>
-  // }
+
 
   return (
     <div className="bg-primary h-screen">
@@ -38,7 +35,7 @@ function App() {
             <>
               <Route index element={<Dashboard />} />
               <Route path="courses" element={<p>Teacher Courses Page</p>} />
-              <Route path="feedbacks" element={<p>feedbacks</p>} />
+              <Route path="feedbacks" element={<FeedbackList/>} />
             </>
           )}
           {userRole === "student" && (
@@ -46,8 +43,10 @@ function App() {
               <Route index element={<Dashboard />} />
               <Route path="courses" element={<p>Student Courses</p>} />
               <Route path="study" element={<p>Student study Page</p>} />
+
             </>
           )}
+          
           {userRole && <Route path="/profile" element={<UserProfile />} />}
           {!userRole && <Route index element={<Login />} />}
           <Route path="*" element={<NotFound />} />
