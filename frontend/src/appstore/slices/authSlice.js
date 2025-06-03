@@ -10,7 +10,7 @@ const initialState = {
   errorMessage: null,
   successMessage: null,
   infoMessage: null,
-  role: 'admin',
+  role: 'teacher',
 };
 
 const authSlice = createSlice({
