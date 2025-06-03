@@ -10,5 +10,6 @@ public record UserProfileResponse(
     Role role, 
     String name,
     String imageUrl,
-    boolean isProfileCompleted
+    boolean isProfileCompleted,
+    boolean isApproved
 ) {}

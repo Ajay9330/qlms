@@ -38,7 +38,7 @@ public class AuthController {
     private JwtUtil jwtUtil;
 
     @PostMapping("/signup")
-    public String signup(@RequestBody StudentSignupPayload payload) {
+    public String signup(@RequestBody StudentSignupPayload payload, HttpServletResponse response) {
         if (userRepo.existsByEmail(payload.getEmail())) {
             return "Email already exists!";
         }
@@ -46,11 +46,23 @@ public class AuthController {
         User user = new User();
         user.setEmail(payload.getEmail());
         user.setPassword(passwordEncoder.encode(payload.getPassword()));
-        user.setRole(Role.STUDENT);
-        user.setApproved(false);
 
-        userRepo.save(user);
-        return "Signup successful!";
+        String role = payload.getRole().toUpperCase();
+
+        if(role.equals("STUDENT") || role.equals("TEACHER")) {
+
+            user.setRole(Role.valueOf(role));
+            user.setApproved(false);
+
+            userRepo.save(user);
+            return "Signup successful!";
+
+        }
+        else {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            return "Invalid request";
+        }
+
     }
 
     @PostMapping("/login")
