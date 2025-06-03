@@ -2,10 +2,13 @@ import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
   isAuthenticated: true,
-  userEmail: "akryadav@google.com",
-  name: "Ajaykumar",
+  userId: null,
+  userEmail: "ajaykumar@gmail.com",
+  name: "ajaykumar",
   imageUrl: null,
   isProfileCompleted: false,
+  enabled: true,
+  isApproved: true,
   isLoading: false,
   errorMessage: null,
   successMessage: null,
@@ -25,10 +28,13 @@ const authSlice = createSlice({
     },
     loginSuccess: (state, action) => {
       state.isAuthenticated = true;
+      state.userId = action.payload.id;
       state.userEmail = action.payload.userEmail;
       state.name = action.payload.name;
-      state.imageUrl = action.payload.imageUrl || "";
+      state.imageUrl = action.payload.imageUrl || null;
       state.isProfileCompleted = action.payload.isProfileCompleted;
+      state.enabled = action.payload.enabled;
+      state.isApproved = action.payload.isApproved;
       state.isLoading = false;
       state.errorMessage = null;
       state.successMessage = action.payload.message || "Login successful!";
@@ -39,20 +45,26 @@ const authSlice = createSlice({
       state.isLoading = false;
       state.errorMessage = action.payload;
       state.isAuthenticated = false;
+      state.userId = null;
       state.userEmail = null;
       state.name = null;
-      state.imageUrl = "";
+      state.imageUrl = null;
       state.isProfileCompleted = false;
+      state.enabled = false;
+      state.isApproved = false;
       state.successMessage = null;
       state.infoMessage = null;
       state.role = null;
     },
     logout: (state) => {
       state.isAuthenticated = false;
+      state.userId = null;
       state.userEmail = null;
       state.name = null;
-      state.imageUrl = "";
+      state.imageUrl = null;
       state.isProfileCompleted = false;
+      state.enabled = false;
+      state.isApproved = false;
       state.isLoading = false;
       state.errorMessage = null;
       state.successMessage = null;
@@ -63,7 +75,7 @@ const authSlice = createSlice({
       state.isProfileCompleted = true;
     },
     updateUserProfile: (state, action) => {
-      if (state.userEmail) {
+      if (state.isAuthenticated) {
         if (action.payload.userEmail !== undefined) {
           state.userEmail = action.payload.userEmail;
         }
@@ -79,6 +91,20 @@ const authSlice = createSlice({
         if (action.payload.role !== undefined) {
           state.role = action.payload.role;
         }
+        if (typeof action.payload.enabled === 'boolean') {
+          state.enabled = action.payload.enabled;
+        }
+        if (typeof action.payload.isApproved === 'boolean') {
+          state.isApproved = action.payload.isApproved;
+        }
+      }
+    },
+    setUserStatus: (state, action) => {
+      if (action.payload.enabled !== undefined) {
+        state.enabled = action.payload.enabled;
+      }
+      if (action.payload.isApproved !== undefined) {
+        state.isApproved = action.payload.isApproved;
       }
     },
     setErrorMessage: (state, action) => {
@@ -107,6 +133,7 @@ export const {
   loginRequest,
   loginFailure,
   updateUserProfile,
+  setUserStatus,
   setErrorMessage,
   setSuccessMessage,
   setInfoMessage,
@@ -116,12 +143,16 @@ export const {
 export default authSlice.reducer;
 
 export const selectIsAuthenticated = (state) => state.auth.isAuthenticated;
+export const selectUserId = (state) => state.auth.userId;
 export const selectname = (state) => state.auth.name;
 export const selectIsProfileCompleted = (state) => state.auth.isProfileCompleted;
 export const selectUserEmail = (state) => state.auth.userEmail;
+export const selectUserRole = (state) => state.auth.role;
+export const selectUserImageUrl = (state) => state.auth.imageUrl;
+export const selectUserEnabled = (state) => state.auth.enabled;
+export const selectUserIsApproved = (state) => state.auth.isApproved;
+
 export const selectAuthLoading = (state) => state.auth.isLoading;
 export const selectAuthErrorMessage = (state) => state.auth.errorMessage;
 export const selectAuthSuccessMessage = (state) => state.auth.successMessage;
 export const selectAuthInfoMessage = (state) => state.auth.infoMessage;
-export const selectUserRole = (state) => state.auth.role;
-export const selectUserImageUrl = (state) => state.auth.imageUrl;
