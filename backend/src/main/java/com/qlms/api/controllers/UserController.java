@@ -1,6 +1,8 @@
 package com.qlms.api.controllers;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -11,6 +13,7 @@ import com.qlms.api.utils.JwtUtil;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
+import com.qlms.api.payload.UserUpdatePayload;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -29,17 +32,21 @@ public class UserController {
     @GetMapping("/profile")
     public ResponseEntity<UserProfileResponse> getUser(HttpServletRequest request) {
 
-        String accessToken = null;
-        for (Cookie cookie : request.getCookies()) {
-            if (cookie.getName().equals("accessToken")) {
-                accessToken = cookie.getValue();
-                break;
-            }
-        }
-
+        String accessToken = jwtUtil.getAccessTokenFromRequest(request);
         String email = jwtUtil.extractEmail(accessToken);
 
         var response = userService.getProfile(email);
         return new ResponseEntity<UserProfileResponse>(response, HttpStatus.OK);
+    }
+
+    @PutMapping("/profile")
+    public ResponseEntity<UserProfileResponse> updateUser(@RequestBody UserUpdatePayload payload, HttpServletRequest request) {
+
+        String accessToken = jwtUtil.getAccessTokenFromRequest(request);
+        String email = jwtUtil.extractEmail(accessToken);
+
+        var response = userService.updateProfile(payload, email);
+        return new ResponseEntity<UserProfileResponse>(response, HttpStatus.OK);
+
     }
 }
