@@ -12,7 +12,9 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.Cookie;
 
 @Component
 public class JwtUtil {
@@ -64,5 +66,29 @@ public class JwtUtil {
         } catch (JwtException | IllegalArgumentException e) {
             return false;
         }
+    }
+
+    public String getTokenFromRequest(HttpServletRequest request, String query) {
+        String token = null;
+        for (Cookie cookie : request.getCookies()) {
+            if (cookie.getName().equals(query)) {
+                token = cookie.getValue();
+                break;
+            }
+        }
+
+        if (token == null || !this.isTokenValid(token)) {
+            return "Invalid or missing " + query.toLowerCase();
+        }
+        
+        return token;
+    }
+
+    public String getAccessTokenFromRequest(HttpServletRequest request) {
+        return this.getTokenFromRequest(request, "accessToken");
+    }
+
+    public String getRefreshTokenFromRequest(HttpServletRequest request) {
+        return this.getTokenFromRequest(request, "refreshToken");
     }
 }

@@ -12,4 +12,5 @@ import lombok.NoArgsConstructor;
 public class StudentSignupPayload {
     private String email;
     private String password;
+    private String role;
 }
