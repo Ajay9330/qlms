@@ -22,7 +22,7 @@ public class Checklist {
 
     @Id
     @ManyToOne
-    @JoinColumn(name = "user", referencedColumnName = "id")
+    @JoinColumn(name = "user_id", referencedColumnName = "id")
     private User user;
 
     @Id

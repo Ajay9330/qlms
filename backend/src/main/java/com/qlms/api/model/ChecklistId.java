@@ -5,12 +5,12 @@ import java.util.Objects;
 
 public class ChecklistId implements Serializable {
 
-    private String user;
+    private Long user;
     private Long topic;
 
     public ChecklistId() {}
 
-    public ChecklistId(String user, Long topic) {
+    public ChecklistId(Long user, Long topic) {
         this.user = user;
         this.topic = topic;
     }
