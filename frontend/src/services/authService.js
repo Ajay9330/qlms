@@ -85,6 +85,22 @@ const authService = {
       );
     }
   },
+  updateProfile: async (profileData) => {
+    try {
+      const response = await axios.put(
+        `${API_BASE_URL}/user/profile`,
+        profileData,
+        { withCredentials: true }
+      );
+      return response.data;
+    } catch (error) {
+      throw new Error(
+        error.response?.data ||
+          error.message ||
+          "Profile update failed. Please try again."
+      );
+    }
+  },
 };
 
 export default authService;

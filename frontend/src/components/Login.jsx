@@ -45,16 +45,9 @@ const Login = () => {
         }
 
         try {
-            const responseMessage = await authService.login(email, password);
+            const response = await authService.login(email, password);
 
-            dispatch(loginSuccess({
-                userEmail: email,
-                name: "Logged In User",
-                imageUrl: null,
-                isProfileCompleted: false,
-                role: "STUDENT",
-                message: responseMessage
-            }));
+            dispatch(loginSuccess(response));
         } catch (err) {
             const message = err.message || 'Login failed. Please try again.';
             dispatch(loginFailure(message));

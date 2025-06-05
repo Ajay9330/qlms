@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Routes, Route } from "react-router";
+import { Routes, Route, Navigate } from "react-router"; // Use react-router-dom
 import { useDispatch, useSelector } from "react-redux";
 import Layout from "./pages/Layout";
 import Login from "./components/Login";
@@ -16,10 +16,8 @@ import {
   selectIsAuthenticated,
   loginRequest,
   loginSuccess,
-  loginFailure,
+ loginFailure,
 } from "./appstore/slices/authSlice";
-
-const NotFound = () => <p>404 - Not Found</p>;
 
 function App() {
   const dispatch = useDispatch();
@@ -40,50 +38,23 @@ function App() {
     fetchUser();
   }, [dispatch]);
 
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center h-screen bg-base-300 text-white">
-        <span className="loading loading-spinner loading-lg"></span>
-        <p className="ml-4 text-xl">Loading user data...</p>
-      </div>
-    );
-  }
-
   return (
     <div className="bg-base-300 min-h-screen">
       <Routes>
-        <Route path="/" element={<Layout />}>
-          {userRole === "admin" && (
-            <>
-              <Route index element={<Dashboard />} />
-              <Route path="manage" element={<p>Admin Manage Page</p>} />
-              <Route path="add" element={<ManageUsers />} />
-            </>
-          )}
-          {userRole === "teacher" && (
-            <>
-              <Route index element={<Dashboard />} />
-              <Route path="courses" element={<p>Teacher Courses Page</p>} />
-              <Route path="feedbacks" element={<FeedbackList />} />
-            </>
-          )}
-          {userRole === "student" && (
-            <>
-              <Route index element={<Dashboard />} />
-              <Route path="courses" element={<p>Student Courses</p>} />
-              <Route path="study" element={<p>Student study Page</p>} />
-            </>
-          )}
-          {userRole && <Route path="/profile" element={<UserProfile />} />}
-          {!userRole && (
-            <>
-              <Route index element={<Welcome />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<Signup />} />
-            </>
-          )}
-          <Route path="*" element={<NotFound />} />
+        <Route path="/" element={<Layout userRole={userRole} />}>
+          {/* Always define all routes */}
+          <Route index element={userRole ? <Dashboard /> : <Welcome />} />
+          <Route path="login" element={!userRole ? <Login /> : <Navigate to="/" replace />} />
+          <Route path="signup" element={!userRole ? <Signup /> : <Navigate to="/" replace />} />
+          <Route path="manage" element={userRole === "admin" ? <p>Admin Manage Page</p> : <Navigate to="/" replace />} />
+          <Route path="add" element={userRole === "admin" ? <ManageUsers /> : <Navigate to="/" replace />} />
+          <Route path="courses" element={userRole === "teacher" || userRole === "student" ? <p>{userRole === "teacher" ? "Teacher Courses Page" : "Student Courses"}</p> : <Navigate to="/" replace />} />
+          <Route path="feedbacks" element={userRole === "teacher" ? <FeedbackList /> : <Navigate to="/" replace />} />
+          <Route path="study" element={userRole === "student" ? <p>Student study Page</p> : <Navigate to="/" replace />} />
+          <Route path="profile" element={userRole ? <UserProfile /> : <Navigate to="/" replace />} />
         </Route>
+        {/* Redirect all other paths to root */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
   );
