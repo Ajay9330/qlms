@@ -10,6 +10,7 @@ import { ManageUsers } from "./pages/admin/ManageUsers";
 import { UserProfile } from "./pages/UserProfile";
 import Welcome from "./components/Welcome";
 import authService from "./services/authService";
+import CoursesGrid from "./components/Courses/CoursesGrid";
 import {
   selectUserRole,
   selectAuthLoading,
