@@ -10,6 +10,7 @@ import { ManageUsers } from "./pages/admin/ManageUsers";
 import { UserProfile } from "./pages/UserProfile";
 import Welcome from "./components/Welcome";
 import authService from "./services/authService";
+import CoursesGrid from "./components/Courses/CoursesGrid";
 import {
   selectUserRole,
   selectAuthLoading,
@@ -58,19 +59,20 @@ function App() {
               <Route index element={<Dashboard />} />
               <Route path="manage" element={<p>Admin Manage Page</p>} />
               <Route path="add" element={<ManageUsers />} />
+              <Route path="courses" element={<CoursesGrid/>} />
             </>
           )}
           {userRole === "teacher" && (
             <>
               <Route index element={<Dashboard />} />
-              <Route path="courses" element={<p>Teacher Courses Page</p>} />
+              <Route path="courses" element={<CoursesGrid/>} />
               <Route path="feedbacks" element={<FeedbackList />} />
             </>
           )}
           {userRole === "student" && (
             <>
               <Route index element={<Dashboard />} />
-              <Route path="courses" element={<p>Student Courses</p>} />
+              <Route path="courses" element={<CoursesGrid/>} />
               <Route path="study" element={<p>Student study Page</p>} />
             </>
           )}

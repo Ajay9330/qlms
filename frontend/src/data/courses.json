@@ -1,0 +1,43 @@
+[
+    {
+      "id": "c1",
+      "title": "Cloud-Native Fundamentals",
+      "description": "Micro-services, containers & Kubernetes essentials.",
+      "teacher": "Dr. Martin Fowler",
+      "progress": 45,
+      "cover": "https://picsum.photos/seed/cloud-native/600/400"
+    },
+    {
+      "id": "c2",
+      "title": "Intro to Machine Learning",
+      "description": "Learn basic ML models and neural networks.",
+      "teacher": "Dr. Yann LeCun",
+      "progress": 20,
+      "cover": "https://picsum.photos/seed/machine-learning/600/400"
+    },
+    {
+      "id": "c3",
+      "title": "Full-Stack Web Development",
+      "description": "Build modern apps with React & Spring Boot.",
+      "teacher": "Aman Usmani",
+      "progress": 100,
+      "cover": "https://picsum.photos/seed/full-stack/600/400"
+    },
+    {
+      "id": "c4",
+      "title": "Data Structures & Algorithms",
+      "description": "Master DS-Algo for technical interviews.",
+      "teacher": "Prof. Donald Knuth",
+      "progress": 70,
+      "cover": "https://picsum.photos/seed/algorithms/600/400"
+    },
+    {
+      "id": "c5",
+      "title": "DevOps Essentials",
+      "description": "CI/CD pipelines, Docker & Terraform basics.",
+      "teacher": "Gene Kim",
+      "progress": 10,
+      "cover": "https://picsum.photos/seed/devops/600/400"
+    }
+  ]
+  
