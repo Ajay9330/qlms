@@ -23,6 +23,9 @@ local.properties
 .gradle-enterprise/
 .gradle-enterprise.xml
 
+*.class 
+/bin/
+
 # macOS specific (if applicable)
 .DS_Store
 
