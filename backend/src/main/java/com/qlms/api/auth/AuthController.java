@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,6 +19,7 @@ import com.qlms.api.model.User;
 import com.qlms.api.payload.StudentLoginPayload;
 import com.qlms.api.payload.StudentSignupPayload;
 import com.qlms.api.repository.UserRepository;
+import com.qlms.api.response.UserProfileResponse;
 import com.qlms.api.utils.JwtUtil;
 
 import jakarta.servlet.http.Cookie;
@@ -65,33 +67,44 @@ public class AuthController {
 
     }
 
-    @PostMapping("/login")
-    public String login(@RequestBody StudentLoginPayload payload, HttpServletResponse response) {
-        User user = userRepo.findByEmail(payload.getEmail())
-                .orElseThrow(() -> new RuntimeException("Invalid credentials"));
+@PostMapping("/login")
+public ResponseEntity<UserProfileResponse> login(@RequestBody StudentLoginPayload payload, HttpServletResponse response) {
+    User user = userRepo.findByEmail(payload.getEmail())
+            .orElseThrow(() -> new RuntimeException("Invalid credentials"));
 
-        if (!passwordEncoder.matches(payload.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid credentials");
-        }
-
-        String accessToken = jwtUtil.generateAccessToken(user);
-        String refreshToken = jwtUtil.generateRefreshToken(user);
-
-        Cookie accessCookie = new Cookie("accessToken", accessToken);
-        accessCookie.setHttpOnly(true);
-        accessCookie.setPath("/");
-        accessCookie.setMaxAge(60 * 60);
-
-        Cookie refreshCookie = new Cookie("refreshToken", refreshToken);
-        refreshCookie.setHttpOnly(true);
-        refreshCookie.setPath("/");
-        refreshCookie.setMaxAge(7 * 24 * 60 * 60);
-
-        response.addCookie(accessCookie);
-        response.addCookie(refreshCookie);
-
-        return "Login successful";
+    if (!passwordEncoder.matches(payload.getPassword(), user.getPassword())) {
+        throw new RuntimeException("Invalid credentials");
     }
+
+    String accessToken = jwtUtil.generateAccessToken(user);
+    String refreshToken = jwtUtil.generateRefreshToken(user);
+
+    Cookie accessCookie = new Cookie("accessToken", accessToken);
+    accessCookie.setHttpOnly(true);
+    accessCookie.setPath("/");
+    accessCookie.setMaxAge(60 * 60);
+
+    Cookie refreshCookie = new Cookie("refreshToken", refreshToken);
+    refreshCookie.setHttpOnly(true);
+    refreshCookie.setPath("/");
+    refreshCookie.setMaxAge(7 * 24 * 60 * 60);
+
+    response.addCookie(accessCookie);
+    response.addCookie(refreshCookie);
+
+    UserProfileResponse loggedInUser = new UserProfileResponse(
+        user.isEnabled(),
+        user.getEmail(),
+        user.getRole(),
+        user.getName(),
+        user.getImageURL(),
+        user.isProfileCompleted(),
+        user.isApproved()
+    );
+
+    return ResponseEntity.ok(loggedInUser);
+}
+
 
     @GetMapping("/refresh")
     public String refreshToken(HttpServletRequest request, HttpServletResponse response) {

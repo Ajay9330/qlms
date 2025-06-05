@@ -41,6 +41,7 @@ public class UserService {
 
         user.setName(payload.getName());
         user.setImageURL(payload.getImageURL());
+        user.setProfileCompleted(true);
 
         userRepository.save(user);
 
