@@ -1,32 +1,48 @@
-import axios from 'axios';
+import axios from "axios";
 
-const API_BASE_URL = 'http://localhost:8080/api';
+const API_BASE_URL = "http://localhost:8080/api";
 
 axios.defaults.withCredentials = true;
 
 const authService = {
   login: async (email, password) => {
     try {
-      const response = await axios.post(`${API_BASE_URL}/auth/login`, {
-        email,
-        password,
-      });
+      const response = await axios.post(
+        `${API_BASE_URL}/auth/login`,
+        {
+          email,
+          password,
+        },
+        { withCredentials: true }
+      );
       return response.data;
     } catch (error) {
-      throw new Error(error.response?.data || error.message || 'Login failed. Please try again.');
+      throw new Error(
+        error.response?.data ||
+          error.message ||
+          "Login failed. Please try again."
+      );
     }
   },
 
   signup: async (email, password, role) => {
     try {
-      const response = await axios.post(`${API_BASE_URL}/auth/signup`, {
-        email,
-        password,
-        role,
-      });
+      const response = await axios.post(
+        `${API_BASE_URL}/auth/signup`,
+        {
+          email,
+          password,
+          role,
+        },
+        { withCredentials: true }
+      );
       return response.data;
     } catch (error) {
-      throw new Error(error.response?.data || error.message || 'Signup failed. Please try again.');
+      throw new Error(
+        error.response?.data ||
+          error.message ||
+          "Signup failed. Please try again."
+      );
     }
   },
 
@@ -39,7 +55,9 @@ const authService = {
       });
       return response.data;
     } catch (error) {
-      throw new Error(error.response?.data || error.message || 'Token verification failed.');
+      throw new Error(
+        error.response?.data || error.message || "Token verification failed."
+      );
     }
   },
 
@@ -47,16 +65,24 @@ const authService = {
     try {
       await axios.post(`${API_BASE_URL}/auth/logout`);
     } catch (error) {
-      throw new Error(error.response?.data || error.message || 'Logout failed. Please try again.');
+      throw new Error(
+        error.response?.data ||
+          error.message ||
+          "Logout failed. Please try again."
+      );
     }
   },
 
   getCurrentUser: async () => {
     try {
-        const response = await axios.get(`${API_BASE_URL}/user/profile`);
-        return response.data;
+      const response = await axios.get(`${API_BASE_URL}/user/profile`, {
+        withCredentials: true,
+      });
+      return response.data;
     } catch (error) {
-        throw new Error(error.response?.data || error.message || 'Failed to fetch user details.');
+      throw new Error(
+        error.response?.data || error.message || "Failed to fetch user details."
+      );
     }
   },
 };
