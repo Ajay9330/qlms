@@ -9,28 +9,31 @@ import {
   updateUserProfile,
   profileCompleted,
 } from '../appstore/slices/authSlice';
+import authService from '../services/authService';
 
 export const UserProfile = () => {
   const dispatch = useDispatch();
 
   const userEmail = useSelector(selectUserEmail);
   const displayName = useSelector(selectname);
-  const imageUrl = useSelector(selectUserImageUrl);
+  const imageURL = useSelector(selectUserImageUrl);
   const role = useSelector(selectUserRole);
   const isProfileCompleted = useSelector(selectIsProfileCompleted);
 
   const [editMode, setEditMode] = useState(false);
   const [formData, setFormData] = useState({
     name: displayName || '',
-    imageUrl: imageUrl || '',
+    imageURL: imageURL || '',
   });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     setFormData({
       name: displayName || '',
-      imageUrl: imageUrl || '',
+      imageURL: imageURL || '',
     });
-  }, [displayName, imageUrl]);
+  }, [displayName, imageURL]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -40,24 +43,34 @@ export const UserProfile = () => {
     });
   };
 
-  const handleSave = () => {
-    dispatch(updateUserProfile(formData));
-    setEditMode(false);
-
-    if (!isProfileCompleted) {
-      dispatch(profileCompleted());
+  const handleSave = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const updatedProfile = await authService.updateProfile(formData);
+      dispatch(updateUserProfile({
+        name: updatedProfile.name,
+        imageURL: updatedProfile.imageURL,
+      }));
+      if (!isProfileCompleted && updatedProfile.profileCompleted) {
+        dispatch(profileCompleted());
+      }
+      setEditMode(false);
+    } catch (err) {
+      setError(err.message || "Failed to update profile.");
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleCancel = () => {
     setFormData({
       name: displayName || '',
-      imageUrl: imageUrl || '',
+      imageURL: imageURL || '',
     });
     setEditMode(false);
+    setError('');
   };
-
-
 
   const initials = displayName
     ? displayName.charAt(0).toUpperCase()
@@ -69,12 +82,11 @@ export const UserProfile = () => {
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] p-4 bg-base-300 ">
       <div className="bg-base-200 p-8 rounded-lg shadow-xl w-full max-w-md">
         <h2 className="text-3xl font-bold text-center mb-6">User Profile</h2>
-
         <div className="flex flex-col items-center mb-6">
-          {imageUrl && imageUrl.trim() !== "" ? (
+          {imageURL && imageURL.trim() !== "" ? (
             <div className="avatar w-24 h-24 rounded-full overflow-hidden mb-4 border-4 border-secondary">
               <img
-                src={imageUrl}
+                src={imageURL}
                 alt={displayName ? `${displayName}'s avatar` : 'User avatar'}
                 className="w-full h-full object-cover"
               />
@@ -93,7 +105,7 @@ export const UserProfile = () => {
             Profile Status: {isProfileCompleted ? 'Completed' : 'Incomplete'}
           </p>
         </div>
-
+        {error && <div className="text-error text-center mb-2">{error}</div>}
         {!editMode ? (
           <div className="text-center">
             <button
@@ -116,6 +128,7 @@ export const UserProfile = () => {
                 onChange={handleInputChange}
                 placeholder="Enter your display name"
                 className="input input-bordered w-full bg-gray-700 text-white"
+                disabled={loading}
               />
             </div>
             <div className="form-control">
@@ -124,23 +137,26 @@ export const UserProfile = () => {
               </label>
               <input
                 type="url"
-                name="imageUrl"
-                value={formData.imageUrl}
+                name="imageURL"
+                value={formData.imageURL}
                 onChange={handleInputChange}
                 placeholder="Enter image URL"
                 className="input input-bordered w-full bg-gray-700 text-white"
+                disabled={loading}
               />
             </div>
             <div className="flex gap-4 mt-6">
               <button
                 onClick={handleSave}
                 className="btn btn-success flex-1"
+                disabled={loading}
               >
-                Save Changes
+                {loading ? "Saving..." : "Save Changes"}
               </button>
               <button
                 onClick={handleCancel}
                 className="btn btn-ghost flex-1"
+                disabled={loading}
               >
                 Cancel
               </button>
