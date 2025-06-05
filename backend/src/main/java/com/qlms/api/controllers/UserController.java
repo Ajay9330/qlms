@@ -20,7 +20,7 @@ import org.springframework.http.ResponseEntity;
 
 
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/api/user")
 public class UserController {
 
     @Autowired
@@ -33,6 +33,7 @@ public class UserController {
     public ResponseEntity<UserProfileResponse> getUser(HttpServletRequest request) {
 
         String accessToken = jwtUtil.getAccessTokenFromRequest(request);
+        System.out.println(accessToken);
         String email = jwtUtil.extractEmail(accessToken);
 
         var response = userService.getProfile(email);

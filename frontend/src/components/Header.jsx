@@ -4,6 +4,7 @@ import { toggleTheme, selectIsDark,toggleSidebar, selectIsSidebarOpen } from '..
 import { logout, selectAuthLoading, selectIsAuthenticated, selectIsProfileCompleted, selectUserImageUrl } from "../appstore/slices/authSlice";
 import { Link } from "react-router";
 import { Loader } from "./Loader";
+import authService from "../services/authService";
 
 export const Header = () => {
   const dispatch = useDispatch();
@@ -17,17 +18,25 @@ export const Header = () => {
   const handleChange = () => {
     dispatch(toggleTheme()); 
   };
+  const handleLogout = async () => {
+    try {
+      await authService.logout();
+      dispatch(logout());
+
+    } catch (error) {
+      console.error("Error during logout:", error);
+      dispatch(logout());
+    }
+  };
 
   return (
-    <nav className=" bg-base-100 shadow-sm  ">
+    <nav className=" sticky  top-0 bg-base-100 shadow-sm  ">
       {isLoading && <Loader/>}
       <div className="navbar p-0 min-h-min h-15 px-2 ">
       { isProfileCompleted &&
       <label className="btn btn-circle swap swap-rotate">
-        {/* this hidden checkbox controls the state */}
         <input checked={isSidebarOpen} onChange={()=>dispatch(toggleSidebar())} type="checkbox" />
 
-        {/* hamburger icon */}
         <svg
             className="swap-off fill-current"
             xmlns="http://www.w3.org/2000/svg"
@@ -103,7 +112,7 @@ export const Header = () => {
                 </Link>
               </li>
               <li>
-                <button onClick={()=>dispatch(logout())}>Logout</button>
+                <button onClick={handleLogout}>Logout</button>
               </li>
             </ul>
           </div>

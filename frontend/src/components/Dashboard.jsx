@@ -105,7 +105,7 @@ const Dashboard = () => {
               </>
             )}
 
-            {userRole === 'teacher' && (
+            {userRole.toLowerCase() === 'teacher' && (
               <>
                 <DashboardLinkCard
                   title="My Courses"
@@ -127,8 +127,7 @@ const Dashboard = () => {
                 />
               </>
             )}
-
-            {userRole === 'student' && (
+            {(
               <>
                 <DashboardLinkCard
                   title="My Courses"

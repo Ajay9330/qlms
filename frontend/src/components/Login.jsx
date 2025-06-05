@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { Link } from 'react-router';
 import {
     loginRequest,
     loginSuccess,
@@ -20,7 +21,7 @@ const Login = () => {
     const successMessage = useSelector(selectAuthSuccessMessage);
     const infoMessage = useSelector(selectAuthInfoMessage);
 
-    const [username, setUsername] = useState('');
+    const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
     useEffect(() => {
@@ -38,30 +39,30 @@ const Login = () => {
 
         dispatch(loginRequest());
 
-        if (!username || !password) {
-            dispatch(setErrorMessage('Please enter both username and password.'));
+        if (!email || !password) {
+            dispatch(setErrorMessage('Please enter both email and password.'));
             return;
         }
 
         try {
-            const response = await authService.login(username, password);
-            localStorage.setItem('authToken', response.token);
+            const responseMessage = await authService.login(email, password);
+
             dispatch(loginSuccess({
-                userEmail: response.email,
-                name: response.displayName,
-                imageUrl: response.imageUrl,
-                isProfileCompleted: response.isProfileCompleted,
-                role: response.role,
-                message: "Logged in successfully!"
+                userEmail: email,
+                name: "Logged In User",
+                imageUrl: null,
+                isProfileCompleted: false,
+                role: "STUDENT",
+                message: responseMessage
             }));
         } catch (err) {
-            const message = err.response?.data?.message || err.message || 'Login failed. Please try again.';
+            const message = err.message || 'Login failed. Please try again.';
             dispatch(loginFailure(message));
         }
     };
 
     return (
-        <div className=" flex items-center justify-center p-4">
+        <div className="flex items-center justify-center p-4">
             <div className="card w-full max-w-md bg-base-100 shadow-xl">
                 <div className="card-body">
                     <h2 className="card-title text-4xl font-extrabold text-center mb-8 justify-center">
@@ -87,14 +88,14 @@ const Login = () => {
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <div className="form-control">
                             <label className="label">
-                                <span className="label-text text-lg">Username</span>
+                                <span className="label-text text-lg">Email</span>
                             </label>
                             <input
-                                type="text"
-                                placeholder="Your username"
+                                type="email"
+                                placeholder="Your email"
                                 className="input input-bordered input-primary w-full"
-                                value={username}
-                                onChange={(e) => setUsername(e.target.value)}
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
                                 disabled={isLoading}
                             />
                         </div>
@@ -130,6 +131,12 @@ const Login = () => {
                             </button>
                         </div>
                     </form>
+
+                    <div className="text-center mt-4">
+                        <p>Don't have an account?{' '}
+                            <Link to="/signup" className="link link-primary">Sign Up</Link>
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>

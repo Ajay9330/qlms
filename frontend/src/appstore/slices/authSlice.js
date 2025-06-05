@@ -1,19 +1,19 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
-  isAuthenticated: true,
+  isAuthenticated: false,
   userId: null,
-  userEmail: "ajaykumar@gmail.com",
-  name: "ajaykumar",
+  userEmail: null,
+  name: null,
   imageUrl: null,
   isProfileCompleted: false,
-  enabled: true,
-  isApproved: true,
+  enabled: false,
+  isApproved: false,
   isLoading: false,
   errorMessage: null,
   successMessage: null,
   infoMessage: null,
-  role: 'teacher',
+  role: null,
 };
 
 const authSlice = createSlice({
@@ -39,7 +39,7 @@ const authSlice = createSlice({
       state.errorMessage = null;
       state.successMessage = action.payload.message || "Login successful!";
       state.infoMessage = null;
-      state.role = action.payload.role;
+      state.role = action.payload.role.toLowerCase();
     },
     loginFailure: (state, action) => {
       state.isLoading = false;
@@ -68,7 +68,7 @@ const authSlice = createSlice({
       state.isLoading = false;
       state.errorMessage = null;
       state.successMessage = null;
-      state.infoMessage = null;
+      state.infoMessage = "You have been logged out.";
       state.role = null;
     },
     profileCompleted: (state) => {
@@ -89,7 +89,7 @@ const authSlice = createSlice({
           state.isProfileCompleted = action.payload.isProfileCompleted;
         }
         if (action.payload.role !== undefined) {
-          state.role = action.payload.role;
+          state.role = action.payload.role.toLowerCase();
         }
         if (typeof action.payload.enabled === 'boolean') {
           state.enabled = action.payload.enabled;
