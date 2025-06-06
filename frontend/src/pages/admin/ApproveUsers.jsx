@@ -12,7 +12,7 @@ export const ApproveUsers = () => {
   const dispatch = useDispatch();
   const isLoading = useSelector((state) => state.ui.isLoading);
 
-  const [usingDummyData, setUsingDummyData] = useState(false);
+
 
   useEffect(() => {
     fetchPendingUsers();
@@ -23,13 +23,11 @@ export const ApproveUsers = () => {
     setError(null);
     try {
       const users = await adminService.getPendingUsers();
-      setPendingUsers(users.filter(user => !user.isApproved));
-      setUsingDummyData(false);
+      setPendingUsers(users);
     } catch (err) {
       console.error('API call failed to fetch pending users:', err);
       const filteredDummyPending = dummyData.pendingUsers.filter(user => !user.isApproved);
       setPendingUsers(filteredDummyPending);
-      setUsingDummyData(true);
       console.warn('Using dummy pending users due to API failure:', filteredDummyPending);
       setError('Failed to fetch pending users from API. Displaying local dummy data.');
     } finally {
@@ -37,18 +35,13 @@ export const ApproveUsers = () => {
     }
   };
 
-  const handleApprove = async (userId) => {
-    setActionLoadingId(userId);
+  const handleApprove = async (email) => {
+    setActionLoadingId(email);
     setError(null);
     try {
-      if (usingDummyData) {
-        console.log(`Simulating approval for dummy user: ${userId}`);
-        await new Promise(resolve => setTimeout(resolve, 500));
-      } else {
-        await adminService.approveUser(userId);
-      }
-      setPendingUsers(prevUsers => prevUsers.filter(user => user._id !== userId));
-      console.log(`User ${userId} approved successfully.`);
+      await adminService.approveUser(email);
+      setPendingUsers(prevUsers => prevUsers.filter(user => user.email !== email));
+      console.log(`User ${email} approved successfully.`);
     } catch (err) {
       setError('Failed to approve user. Please try again.');
       console.error('Error approving user:', err);
@@ -57,18 +50,13 @@ export const ApproveUsers = () => {
     }
   };
 
-  const handleReject = async (userId) => {
-    setActionLoadingId(userId);
+  const handleReject = async (email) => {
+    setActionLoadingId(email);
     setError(null);
     try {
-      if (usingDummyData) {
-        console.log(`Simulating rejection for dummy user: ${userId}`);
-        await new Promise(resolve => setTimeout(resolve, 500));
-      } else {
-        await adminService.rejectUser(userId);
-      }
-      setPendingUsers(prevUsers => prevUsers.filter(user => user._id !== userId));
-      console.log(`User ${userId} rejected successfully.`);
+        await adminService.rejectUser(email);
+      setPendingUsers(prevUsers => prevUsers.filter(user => user.email !== email));
+      console.log(`User ${email} rejected successfully.`);
     } catch (err) {
       setError('Failed to reject user. Please try again.');
       console.error('Error rejecting user:', err);
@@ -114,7 +102,7 @@ export const ApproveUsers = () => {
             </thead>
             <tbody>
               {pendingUsers.map(user => (
-                <tr key={user._id}>
+                <tr key={user.email}>
                   <td>
                     <div className="flex items-center gap-3">
                       <div className="avatar">
@@ -139,18 +127,18 @@ export const ApproveUsers = () => {
                   <td>{new Date(user.registeredOn).toLocaleDateString()}</td>
                   <td className="text-center">
                     <button
-                      className={`btn btn-success btn-sm mr-2 ${actionLoadingId === user._id ? 'loading' : ''}`}
-                      onClick={() => handleApprove(user._id)}
+                      className={`btn btn-success btn-sm mr-2 ${actionLoadingId === user.email ? 'loading' : ''}`}
+                      onClick={() => handleApprove(user.email)}
                       disabled={actionLoadingId !== null}
                     >
-                      {actionLoadingId === user._id ? '' : 'Approve'}
+                      {actionLoadingId === user.email ? '' : 'Approve'}
                     </button>
                     <button
-                      className={`btn btn-error btn-sm ${actionLoadingId === user._id ? 'loading' : ''}`}
-                      onClick={() => handleReject(user._id)}
+                      className={`btn btn-error btn-sm ${actionLoadingId === user.email ? 'loading' : ''}`}
+                      onClick={() => handleReject(user.email)}
                       disabled={actionLoadingId !== null}
                     >
-                      {actionLoadingId === user._id ? '' : 'Reject'}
+                      {actionLoadingId === user.email ? '' : 'Reject'}
                     </button>
                   </td>
                 </tr>

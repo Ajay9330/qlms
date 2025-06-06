@@ -40,7 +40,7 @@ export const SideBar = () => {
             {/* Admin Specific Links */}
             {userRole === "admin" && (
               <>
-                <NavLink className={getNavLinkClasses(isopen)} to="add">
+                <NavLink className={getNavLinkClasses(isopen)} to="manage-users">
                   <span className="text-black font-bold material-symbols-outlined">
                     people
                   </span>
@@ -50,13 +50,13 @@ export const SideBar = () => {
                 </NavLink>
                 <NavLink
                   className={getNavLinkClasses(isopen)}
-                  to="manage"
+                  to="manage-courses"
                 >
                   <span className="text-black font-bold material-symbols-outlined">
-                    settings
+                    school
                   </span>
                   <span className={classNames({ "md:hidden": !isopen })}>
-                    Settings
+                    Courses
                   </span>
                 </NavLink>
               </>
