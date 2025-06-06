@@ -3,10 +3,12 @@ package com.qlms.api.utils;
 import java.security.Key;
 import java.util.Date;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.qlms.api.model.User;
+import com.qlms.api.repository.UserRepository;
 
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -29,6 +31,9 @@ public class JwtUtil {
     private Long refreshTokenExpiration;
 
     private Key key;
+
+    @Autowired
+    private UserRepository userRepo;
 
     @PostConstruct
     public void init() {
@@ -90,5 +95,17 @@ public class JwtUtil {
 
     public String getRefreshTokenFromRequest(HttpServletRequest request) {
         return this.getTokenFromRequest(request, "refreshToken");
+    }
+
+    public User getUserFromRequest(HttpServletRequest request) {
+        
+        String token = this.getAccessTokenFromRequest(request);
+        String email = this.extractEmail(token);
+
+        User user = userRepo.findByEmail(email).orElseThrow(
+            () -> new RuntimeException("User doesn't exist")
+        );
+
+        return user;
     }
 }
