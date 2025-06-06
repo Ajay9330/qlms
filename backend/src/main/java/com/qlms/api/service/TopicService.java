@@ -8,13 +8,14 @@ import org.springframework.stereotype.Service;
 import com.qlms.api.model.Course;
 import com.qlms.api.model.Topic;
 import com.qlms.api.payload.TopicCreatePayload;
+import com.qlms.api.repository.CourseRepository;
 import com.qlms.api.repository.TopicRepository;
 import com.qlms.api.response.CreateTopicResponse;
 import com.qlms.api.response.GetListOfTopics;
 
 @Service
 public class TopicService {
-    
+
     @Autowired
     private TopicRepository topicRepo;
 
@@ -38,13 +39,13 @@ public class TopicService {
 
     public Topic getTopic(Long topicId) {
         return topicRepo.findById(topicId).orElseThrow(
-                        () -> new RuntimeException("Topic doesn't exist.."));
+                () -> new RuntimeException("Topic doesn't exist.."));
     }
 
     public CreateTopicResponse updateTopic(Long topicId, TopicCreatePayload payload) {
 
         Topic existingTopic = topicRepo.findById(topicId).orElseThrow(
-                        () -> new RuntimeException("Topic doesn't exist.."));
+                () -> new RuntimeException("Topic doesn't exist.."));
 
         existingTopic.setContent(payload.getContent());
         existingTopic.setName(payload.getName());
@@ -54,12 +55,23 @@ public class TopicService {
         return new CreateTopicResponse(201, existingTopic, "Topic Updated Successfully...");
     }
 
-    public GetListOfTopics getTopics(String courseId) {
+    @Autowired
+    private CourseRepository courseRepository;
 
-        Course course = courseService.getCourse(courseId);
+    public GetListOfTopics getTopicsByCourse(String courseId) {
+        try {
+            Course course = courseRepository.findById(courseId)
+                    .orElseThrow(() -> new RuntimeException("Course not found with id: " + courseId));
 
-        List<Topic> topics = topicRepo.findAllByCourse(course);
-
-        return new GetListOfTopics(200, topics, "Retrieved successfully...");
+            List<Topic> topics = topicRepo.findAllByCourse(course);
+            
+            if (topics.isEmpty()) {
+                return new GetListOfTopics(204, topics, "No topics found for this course");
+            }
+            
+            return new GetListOfTopics(200, topics, "Topics retrieved successfully");
+        } catch (Exception e) {
+            throw new RuntimeException("Error retrieving topics: " + e.getMessage());
+        }
     }
 }
