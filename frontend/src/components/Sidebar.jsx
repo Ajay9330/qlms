@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { createPortal } from 'react-dom';
-import { Model } from "./Model";
+import { Model } from "./utility/Model";
 import classNames from "classnames";
 import { NavLink } from "react-router";
 import { useSelector } from "react-redux";
