@@ -27,7 +27,6 @@ function App() {
   const userRole = useSelector(selectUserRole);
   const loading = useSelector(selectAuthLoading);
 
-  // Add these two lines:
   const [delayDone, setDelayDone] = useState(false);
   const timeout = 1000;
 
@@ -63,7 +62,7 @@ function App() {
     <div className="bg-base-300 min-h-screen">
       <Routes>
         <Route path="/" element={<Layout userRole={userRole} />}>
-          {/* Always define all routes */}
+
           <Route index element={userRole ? <Dashboard /> : <Welcome />} />
           <Route path="login" element={!userRole ? <Login /> : <Navigate to="/" replace />} />
           <Route path="signup" element={!userRole ? <Signup /> : <Navigate to="/" replace />} />
@@ -75,7 +74,7 @@ function App() {
           <Route path="study" element={userRole === "student" ? <p>Student study Page</p> : <Navigate to="/" replace />} />
           <Route path="profile" element={userRole ? <UserProfile /> : <Navigate to="/" replace />} />
         </Route>
-        {/* Redirect all other paths to root */}
+       
         <Route path="*" element={<NotFound />} />
         </Routes>
     </div>
