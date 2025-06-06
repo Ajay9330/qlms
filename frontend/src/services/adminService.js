@@ -1,11 +1,14 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:8080/api';
+const apiClient = axios.create({
+  baseURL: 'http://localhost:8080/api',
+  withCredentials: true,
+});
 
 const adminService = {
     getPendingUsers: async () => {
         try {
-            const response = await axios.get(API_URL + '/user/users-list?approved=false');
+            const response = await apiClient.get('/user/users-list?approved=false');
             return response.data;
         } catch (error) {
             console.error('Error fetching pending users:', error.response?.data || error.message);
@@ -14,35 +17,41 @@ const adminService = {
     },
     getApprovedUsers: async () => {
         try {
-            const response = await axios.get(API_URL + '/user/users-list?approved=true');
+            const response = await apiClient.get('/user/users-list?approved=true');
             return response.data;
         } catch (error) {
-            console.error('Error fetching pending users:', error.response?.data || error.message);
+            console.error('Error fetching approved users:', error.response?.data || error.message);
             throw error;
         }
     },
-
     approveUser: async (userEmail) => {
-        console.log(userEmail)
+        console.log(userEmail);
         const payload = {
             email: userEmail
-          };  
+          };
         try {
-            // FIX: Correct URL to match the new backend endpoint
-            const response = await axios.post(`${API_URL}/auth/admin/approve-user`, payload);
+            const response = await apiClient.post('/auth/admin/approve-user', payload);
             return response.data;
         } catch (error) {
             console.error(`Error approving user ${userEmail}:`, error.response?.data || error.message);
             throw error;
         }
     },
-
     rejectUser: async (userEmail) => {
         try {
-            const response = await axios.delete(`${API_URL}/admin/users/${userEmail}/reject`);
+            const response = await apiClient.delete(`/admin/users/${userEmail}/reject`);
             return response.data;
         } catch (error) {
             console.error(`Error rejecting user ${userEmail}:`, error.response?.data || error.message);
+            throw error;
+        }
+    },
+     toggleUserStatus: async (email) => {
+        try {
+            const response = await apiClient.put(`/user/toggle-status/${email}`);
+            return response.data;
+        } catch (error) {
+            console.error(`Error toggling status for ${email}:`, error.response?.data || error.message);
             throw error;
         }
     }
