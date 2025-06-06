@@ -1,7 +1,7 @@
 import MDEditor from '@uiw/react-md-editor';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { selectIsDark } from '../appstore/slices/uiSlice';
+import { selectIsDark } from '../../appstore/slices/uiSlice';
 export const Model=({children,close})=>{
     const [value, setValue] = useState("**Hello world!!!**");
     const theme = useSelector(selectIsDark);

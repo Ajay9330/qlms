@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { Routes, Route, Navigate } from "react-router"; // Use react-router-dom
+import React, { useEffect,useState } from "react";
+import { Routes, Route, Navigate } from "react-router"; 
 import { useDispatch, useSelector } from "react-redux";
 import Layout from "./pages/Layout";
 import Login from "./components/Login";
@@ -10,23 +10,26 @@ import { ManageUsers } from "./pages/admin/ManageUsers";
 import { UserProfile } from "./pages/UserProfile";
 import Welcome from "./components/Welcome";
 import authService from "./services/authService";
-import NotFound from "./components/NotFound";
-import CoursesGrid from './components/courses/CoursesGrid';
+import NotFound from "./components/utility/NotFound";
+import CoursesGrid from './components/courses/CoursesGrid'
 import {
   selectUserRole,
   selectAuthLoading,
-  selectIsAuthenticated,
   loginRequest,
   loginSuccess,
  loginFailure,
 } from "./appstore/slices/authSlice";
+import { Loader } from "./components/utility/Loader";
 
 
 function App() {
   const dispatch = useDispatch();
   const userRole = useSelector(selectUserRole);
   const loading = useSelector(selectAuthLoading);
-  const isAuthenticated = useSelector(selectIsAuthenticated);
+
+  // Add these two lines:
+  const [delayDone, setDelayDone] = useState(false);
+  const timeout = 1000;
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -40,6 +43,21 @@ function App() {
     };
     fetchUser();
   }, [dispatch]);
+
+  useEffect(() => {
+    if (!loading) {
+      const timer = setTimeout(() => {
+        setDelayDone(true);
+      }, timeout);
+      return () => clearTimeout(timer);
+    }
+  }, [loading, timeout]);
+
+  if (loading || !delayDone) {
+    return (
+      <Loader/>
+    );
+  }
 
   return (
     <div className="bg-base-300 min-h-screen">
