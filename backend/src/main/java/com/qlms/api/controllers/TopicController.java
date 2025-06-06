@@ -18,40 +18,44 @@ import com.qlms.api.response.CreateTopicResponse;
 import com.qlms.api.response.GetListOfTopics;
 import com.qlms.api.service.TopicService;
 
-
 @RestController
 @RequestMapping("/api/topic")
 public class TopicController {
-    
+
     @Autowired
     private TopicService topicService;
 
-
     @PostMapping("/create")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<CreateTopicResponse> addNote(@RequestBody TopicCreatePayload payload) {
+    public ResponseEntity<CreateTopicResponse> addTopic(@RequestBody TopicCreatePayload payload) {
         var response = topicService.createTopic(payload);
         return new ResponseEntity<CreateTopicResponse>(response, HttpStatus.CREATED);
     }
 
     @PutMapping("/update/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<CreateTopicResponse> updateNote(@PathVariable Long id, @RequestBody TopicCreatePayload payload) {
+    public ResponseEntity<CreateTopicResponse> updateTopic(@PathVariable Long id,
+            @RequestBody TopicCreatePayload payload) {
         var response = topicService.updateTopic(id, payload);
         return new ResponseEntity<CreateTopicResponse>(response, HttpStatus.OK);
     }
-    
+
     @GetMapping("/{id}")
-    public ResponseEntity<Topic> getNote(@PathVariable Long id) {
+    public ResponseEntity<Topic> getTopic(@PathVariable Long id) {
 
         var response = topicService.getTopic(id);
         return new ResponseEntity<Topic>(response, HttpStatus.OK);
     }
 
     @GetMapping("/all/{courseId}")
-    public ResponseEntity<GetListOfTopics> getAllNotes(@PathVariable String courseId) {
-
-        var response = topicService.getTopics(courseId);
-        return new ResponseEntity<GetListOfTopics>(response, HttpStatus.OK);
+    public ResponseEntity<GetListOfTopics> getTopicsByCourse(@PathVariable String courseId) {
+        try {
+            var response = topicService.getTopicsByCourse(courseId);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return new ResponseEntity<>(
+                    new GetListOfTopics(404, null, e.getMessage()),
+                    HttpStatus.NOT_FOUND);
+        }
     }
 }
