@@ -1,11 +1,20 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:5000/api/admin/';
+const API_URL = 'http://localhost:8080/api';
 
 const adminService = {
     getPendingUsers: async () => {
         try {
-            const response = await axios.get(API_URL + 'users/pending');
+            const response = await axios.get(API_URL + '/user/users-list?approved=false');
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching pending users:', error.response?.data || error.message);
+            throw error;
+        }
+    },
+    getApprovedUsers: async () => {
+        try {
+            const response = await axios.get(API_URL + '/user/users-list?approved=true');
             return response.data;
         } catch (error) {
             console.error('Error fetching pending users:', error.response?.data || error.message);
@@ -13,22 +22,27 @@ const adminService = {
         }
     },
 
-    approveUser: async (userId) => {
+    approveUser: async (userEmail) => {
+        console.log(userEmail)
+        const payload = {
+            email: userEmail
+          };  
         try {
-            const response = await axios.patch(API_URL + `users/${userId}/approve`);
+            // FIX: Correct URL to match the new backend endpoint
+            const response = await axios.post(`${API_URL}/auth/admin/approve-user`, payload);
             return response.data;
         } catch (error) {
-            console.error(`Error approving user ${userId}:`, error.response?.data || error.message);
+            console.error(`Error approving user ${userEmail}:`, error.response?.data || error.message);
             throw error;
         }
     },
 
-    rejectUser: async (userId) => {
+    rejectUser: async (userEmail) => {
         try {
-            const response = await axios.patch(API_URL + `users/${userId}/reject`);
+            const response = await axios.delete(`${API_URL}/admin/users/${userEmail}/reject`);
             return response.data;
         } catch (error) {
-            console.error(`Error rejecting user ${userId}:`, error.response?.data || error.message);
+            console.error(`Error rejecting user ${userEmail}:`, error.response?.data || error.message);
             throw error;
         }
     }

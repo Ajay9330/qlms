@@ -1,13 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { ApproveUsers } from './ApproveUsers';
 import dummyData from '../../data/dummyData.json';
+import adminService from '../../services/adminService';
 
 const ApprovedUsersTable = () => {
-  const [localApprovedUsers, setLocalApprovedUsers] = useState([]);
+  const [approvedUsers, setApprovedUsers] = useState([]);
   const [toggleLoadingId, setToggleLoadingId] = useState(null);
 
   useEffect(() => {
-    setLocalApprovedUsers([...dummyData.approvedUsers]);
+    const fetchApprovedUsers = async () => {
+      try {
+        const users = await adminService.getApprovedUsers(); 
+        setApprovedUsers(users); 
+      } catch (error) {
+        console.error("Error fetching approved users:", error);
+      } finally {
+        console.log("working");
+      }
+    };
+
+    fetchApprovedUsers();
   }, []);
 
   const handleToggleStatus = async (userId, currentStatus) => {
@@ -15,7 +27,7 @@ const ApprovedUsersTable = () => {
     try {
       await new Promise(resolve => setTimeout(resolve, 500));
 
-      setLocalApprovedUsers(prevUsers =>
+      setApprovedUsers(prevUsers =>
         prevUsers.map(user =>
           user._id === userId ? { ...user, enabled: !currentStatus } : user
         )
@@ -41,12 +53,12 @@ const ApprovedUsersTable = () => {
           </tr>
         </thead>
         <tbody>
-          {localApprovedUsers.length === 0 ? (
+          {approvedUsers.length === 0 ? (
             <tr>
               <td colSpan="5" className="text-center py-4 text-neutral-content">No approved users found.</td>
             </tr>
           ) : (
-            localApprovedUsers.map(user => (
+            approvedUsers.map(user => (
               <tr key={user._id}>
                 <td>
                   <div className="flex items-center gap-3">
