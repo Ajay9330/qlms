@@ -1,6 +1,7 @@
 package com.qlms.api.controllers;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -61,5 +62,12 @@ public class UserController {
     public ResponseEntity<List<UserProfileResponse>> getUsersList(@RequestParam boolean approved) {
         var response = userService.getUsersList(approved);
         return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @PutMapping("/toggle-status/{email}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<UserProfileResponse> toggleUserStatus(@PathVariable String email) {
+        UserProfileResponse updatedUser = userService.toggleUserStatus(email);
+        return ResponseEntity.ok(updatedUser);
     }
 }

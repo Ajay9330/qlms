@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import com.qlms.api.model.Role;
@@ -70,5 +71,23 @@ public class UserService {
                         user.isApproved()))
                 .collect(Collectors.toList());
     }
+public UserProfileResponse toggleUserStatus(String email) {
+    User user = userRepository.findByEmail(email)
+            .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
+
+    user.setEnabled(!user.isEnabled());
+    User updatedUser = userRepository.save(user);
+
+
+    return new UserProfileResponse(
+        updatedUser.isEnabled(),
+        updatedUser.getEmail(),
+        updatedUser.getRole(),
+        updatedUser.getName(),
+        updatedUser.getImageURL(),
+        updatedUser.isProfileCompleted(),
+        updatedUser.isApproved()
+    );
+}
 
 }
