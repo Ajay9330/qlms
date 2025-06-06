@@ -32,7 +32,7 @@ public class NoteController {
         return new ResponseEntity<CreateNoteResponse>(response, HttpStatus.CREATED);
     }
 
-    @PutMapping("/update/")
+    @PutMapping("/update")
     public ResponseEntity<CreateNoteResponse> updateNote(@RequestBody NoteUpdatePayload payload, HttpServletRequest request) {
         var response = noteService.updateNote(payload, request);
         return new ResponseEntity<CreateNoteResponse>(response, HttpStatus.OK);
