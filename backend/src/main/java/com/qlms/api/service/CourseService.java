@@ -26,6 +26,7 @@ public class CourseService {
         Course newCourse = new Course();
         newCourse.setTitle(payload.getTitle());
         newCourse.setDescription(payload.getDescription());
+        newCourse.setImageUrl(payload.getImageUrl());
 
         User teacher = userRepo.findById(payload.getTeacherId()).orElseThrow(
             () -> new RuntimeException("Invalid teacher")
@@ -64,6 +65,7 @@ public class CourseService {
     
         existingCourse.setTitle(payload.getTitle());
         existingCourse.setDescription(payload.getDescription());
+        existingCourse.setImageUrl(payload.getImageUrl());
 
         User teacher = userRepo.findById(payload.getTeacherId()).orElseThrow(
             () -> new RuntimeException("Invalid teacher")
