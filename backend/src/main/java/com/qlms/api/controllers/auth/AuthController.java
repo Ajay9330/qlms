@@ -1,4 +1,4 @@
-package com.qlms.api.auth;
+package com.qlms.api.controllers.auth;
 
 import java.util.List;
 import java.util.Map;
@@ -92,15 +92,7 @@ public ResponseEntity<UserProfileResponse> login(@RequestBody StudentLoginPayloa
     response.addCookie(accessCookie);
     response.addCookie(refreshCookie);
 
-    UserProfileResponse loggedInUser = new UserProfileResponse(
-        user.isEnabled(),
-        user.getEmail(),
-        user.getRole(),
-        user.getName(),
-        user.getImageURL(),
-        user.isProfileCompleted(),
-        user.isApproved()
-    );
+    UserProfileResponse loggedInUser = user.toUserProfileResponse();
 
     return ResponseEntity.ok(loggedInUser);
 }
@@ -204,25 +196,5 @@ public ResponseEntity<UserProfileResponse> login(@RequestBody StudentLoginPayloa
         return "Admin login successful";
     }
 
-    @PostMapping("/admin/approve-user")
-    @PreAuthorize("hasRole('ADMIN')")
-    public String approveUser(@RequestBody Map<String, String> payload) {
-        String email = payload.get("email");
-        User user = userRepo.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        user.setApproved(true);
-        userRepo.save(user);
-
-        return "User approved successfully";
-    }
-
-    @GetMapping("/admin/pending-users")
-    @PreAuthorize("hasRole('ADMIN')")
-    public List<User> getPendingUsers() {
-        var auth = SecurityContextHolder.getContext().getAuthentication();
-        System.out.println("Authenticated user roles: " + auth.getAuthorities());
-        return userRepo.findByApprovedFalse();
-    }
 
 }

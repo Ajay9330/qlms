@@ -1,51 +1,36 @@
 import React, { useState, useRef, useEffect } from 'react';
-
-// --- Simulated API call to fetch teachers ---
-const fetchTeachersFromAPI = () => {
-  console.log('Fetching teachers...');
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve([
-        { id: 't1', name: 'Dr. Angela Yu' },
-        { id: 't2', name: 'Dr. Yann LeCun' },
-        { id: 't3', name: 'Maximilian Schwarzmüller' },
-        { id: 't4', name: 'Brad Traversy' },
-      ]);
-    }, 1000); // Simulate 1-second network delay
-  });
-};
-// --- End of simulation ---
-
+import adminService from '../../services/adminService';
+adminService
 const CreateCourse = () => {
   const [courseData, setCourseData] = useState({
     title: '',
     description: '',
-    teacher: '', // This will now hold the selected teacher's name
-    cover: '',
+    teacherId: '', 
+    imageUrl: '',
   });
 
-  // New state for the list of teachers and loading status
   const [teachers, setTeachers] = useState([]);
   const [isLoadingTeachers, setIsLoadingTeachers] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
 
   const modalRef = useRef(null);
-  
-  // Fetch teachers when the component mounts
+
   useEffect(() => {
     const loadTeachers = async () => {
       setIsLoadingTeachers(true);
       try {
-        const teacherList = await fetchTeachersFromAPI();
+        const teacherList = await adminService.getTeachers();
         setTeachers(teacherList);
       } catch (error) {
-        console.error("Failed to fetch teachers", error);
-        // Optionally set an error state here
+        setError("Failed to fetch teachers");
       } finally {
         setIsLoadingTeachers(false);
       }
     };
     loadTeachers();
-  }, []); // Empty array ensures this runs only once on mount
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -55,11 +40,26 @@ const CreateCourse = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Submitting new course data:', courseData);
-    modalRef.current.close();
-    setCourseData({ title: '', description: '', teacher: '', cover: '' });
+    setIsSubmitting(true);
+    setError('');
+    setSuccess('');
+    try {
+      // Prepare payload
+      const payload = {
+        ...courseData,
+        teacherId: Number(courseData.teacherId),
+      };
+      await adminService.createCourse(payload);
+      setSuccess('Course created successfully!');
+      setCourseData({ title: '', description: '', teacherId: '', imageUrl: '' });
+      modalRef.current.close();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to create course');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -81,9 +81,8 @@ const CreateCourse = () => {
 
             <h3 className="font-bold text-lg mb-4">Add a New Course</h3>
 
-            {/* --- Fieldset for Course Title --- */}
-            <fieldset className="fieldset ">
-              <legend className="fieldset-legend ">Course Title</legend>
+            <fieldset className="fieldset">
+              <legend className="fieldset-legend">Course Title</legend>
               <input
                 type="text"
                 name="title"
@@ -95,9 +94,8 @@ const CreateCourse = () => {
               />
             </fieldset>
 
-            {/* --- Fieldset for Description --- */}
-            <fieldset className="fieldset ">
-              <legend className="fieldset-legend ">Description</legend>
+            <fieldset className="fieldset">
+              <legend className="fieldset-legend">Description</legend>
               <textarea
                 name="description"
                 value={courseData.description}
@@ -108,35 +106,33 @@ const CreateCourse = () => {
               ></textarea>
             </fieldset>
             
-            {/* --- Fieldset for Teacher Dropdown --- */}
-            <fieldset className="fieldset ">
-              <legend className="fieldset-legend ">Teacher</legend>
+            <fieldset className="fieldset">
+              <legend className="fieldset-legend">Teacher</legend>
               <select
-                name="teacher"
-                value={courseData.teacher}
+                name="teacherId"
+                value={courseData.teacherId}
                 onChange={handleChange}
-                className="select w-full" // Using the 'select' class for consistent styling
+                className="select w-full"
                 required
-                disabled={isLoadingTeachers} // Disable while teachers are loading
+                disabled={isLoadingTeachers}
               >
                 <option value="" disabled>
                   {isLoadingTeachers ? 'Loading teachers...' : 'Select a teacher'}
                 </option>
                 {teachers.map((teacher) => (
-                  <option key={teacher.id} value={teacher.name}>
+                  <option key={teacher.id} value={teacher.id}>
                     {teacher.name}
                   </option>
                 ))}
               </select>
             </fieldset>
             
-            {/* --- Fieldset for Cover Image URL --- */}
-            <fieldset className="fieldset ">
-              <legend className="fieldset-legend ">Cover Image URL</legend>
+            <fieldset className="fieldset">
+              <legend className="fieldset-legend">Cover Image URL</legend>
               <input
                 type="url"
-                name="cover"
-                value={courseData.cover}
+                name="imageUrl"
+                value={courseData.imageUrl}
                 onChange={handleChange}
                 placeholder="https://example.com/image.jpg"
                 className="input w-full"
@@ -145,10 +141,12 @@ const CreateCourse = () => {
             </fieldset>
 
             <div className="modal-action">
-              <button type="submit" className="btn btn-primary">
-                Create Course
+              <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                {isSubmitting ? 'Creating...' : 'Create Course'}
               </button>
             </div>
+            {error && <div className="text-error mt-2">{error}</div>}
+            {success && <div className="text-success mt-2">{success}</div>}
           </form>
         </div>
       </dialog>

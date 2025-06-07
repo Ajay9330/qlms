@@ -1,8 +1,7 @@
 import React from "react";
 import { useDispatch, useSelector } from 'react-redux';
 import { toggleTheme, selectIsDark,toggleSidebar, selectIsSidebarOpen } from '../appstore/slices/uiSlice'; // Import from uiSlice
-import { logout, selectAuthLoading, selectIsAuthenticated, selectIsProfileCompleted, selectUserImageUrl } from "../appstore/slices/authSlice";
-import { selectIsLoading } from "../appstore/slices/uiSlice";
+import { logout, selectIsAuthenticated, selectIsProfileCompleted, selectUserImageUrl } from "../appstore/slices/authSlice";
 import { Link } from "react-router";
 import { Loader } from "./utility/Loader";
 import authService from "../services/authService";
@@ -14,8 +13,7 @@ export const Header = () => {
   const isProfileCompleted=useSelector(selectIsProfileCompleted);
   const isSidebarOpen=useSelector(selectIsSidebarOpen);
   const imgUrl=useSelector(selectUserImageUrl);
-  const isAuthLoading=useSelector(selectAuthLoading);
-  const isLoading=useSelector(selectIsLoading);
+
 
   const handleChange = () => {
     dispatch(toggleTheme()); 
@@ -33,7 +31,6 @@ export const Header = () => {
 
   return (
     <nav className=" sticky  top-0 bg-base-100 shadow-sm  ">
-      {(isLoading || isAuthLoading ) && <Loader/>}
       <div className="navbar p-0 min-h-min h-15 px-2 ">
       { isProfileCompleted &&
       <label className="btn btn-circle swap swap-rotate">

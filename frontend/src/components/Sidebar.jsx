@@ -4,13 +4,15 @@ import { Model } from "./utility/Model";
 import classNames from "classnames";
 import { NavLink } from "react-router";
 import { useSelector } from "react-redux";
-import { selectIsSidebarOpen } from "../appstore/slices/uiSlice";
-import { selectUserRole } from "../appstore/slices/authSlice";
-
+import { selectIsSidebarOpen,selectIsLoading } from "../appstore/slices/uiSlice";
+import { selectUserRole,selectAuthLoading } from "../appstore/slices/authSlice";
+import { Loader } from "./utility/Loader";
 export const SideBar = () => {
   const isopen = useSelector(selectIsSidebarOpen);
   const userRole = useSelector(selectUserRole);
   const [model, setModel] = useState(false);
+  const isAuthLoading=useSelector(selectAuthLoading);
+  const isLoading=useSelector(selectIsLoading);
 
   const getNavLinkClasses = (isSidebarOpen) =>
     classNames("navlinks", {
@@ -18,7 +20,8 @@ export const SideBar = () => {
     });
 
   return (
-    <>
+    <>       {(isLoading || isAuthLoading ) && <Loader/>}
+
       <div className="flex flex-col h-full  ">
         <div className="flex flex-col pb-2">
           <button
