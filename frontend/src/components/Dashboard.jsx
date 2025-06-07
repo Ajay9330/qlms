@@ -8,81 +8,89 @@ import {
   selectUserImageUrl,
 } from '../appstore/slices/authSlice';
 import { Link } from 'react-router';
+import {
+  Users,
+  Settings,
+  BarChart2,
+  Book,
+  MessageCircle,
+  UserCircle,
+  BookOpen,
+  Lightbulb,
+} from 'lucide-react';
+
+// Map icon names to Lucide icons for easy access
+const lucideIcons = {
+  group: <Users className="w-8 h-8" />,
+  settings: <Settings className="w-8 h-8" />,
+  analytics: <BarChart2 className="w-8 h-8" />,
+  book: <Book className="w-8 h-8" />,
+  feedback: <MessageCircle className="w-8 h-8" />,
+  account_circle: <UserCircle className="w-8 h-8" />,
+  menu_book: <BookOpen className="w-8 h-8" />,
+  lightbulb: <Lightbulb className="w-8 h-8" />,
+};
 
 const DashboardLinkCard = ({ title, description, to, iconName }) => (
-  <Link
-    to={to}
-    className="
-      flex flex-col items-center justify-center text-center
-      bg-neutral text-neutral-content p-6 rounded-lg shadow-xl
-      hover:bg-neutral-focus hover:shadow-2xl transition-all duration-300
-      transform hover:-translate-y-2 cursor-pointer
-      min-h-[160px]
-      sm:min-h-[180px] md:min-h-[200px]
-      px-4 md:px-6
-    "
-  >
-    <div className="mb-3 text-4xl md:text-5xl text-secondary">
-      <span className="material-symbols-outlined text-inherit">
-        {iconName}
-      </span>
+  <Link to={to} className="w-full">
+    <div className="card bg-base-200 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 cursor-pointer">
+      <div className="card-body items-center text-center">
+        <div className="mb-2 text-secondary">{lucideIcons[iconName]}</div>
+        <h3 className="card-title text-lg md:text-xl">{title}</h3>
+        <p className="text-sm opacity-80">{description}</p>
+      </div>
     </div>
-    <h3 className="text-xl md:text-2xl font-bold mb-2">{title}</h3>
-    <p className="text-sm md:text-md text-neutral-content text-opacity-80">{description}</p>
   </Link>
 );
 
 const Dashboard = () => {
   const userEmail = useSelector(selectUserEmail);
   const isProfileCompleted = useSelector(selectIsProfileCompleted);
-  const userRole = useSelector(selectUserRole);
+  const userRole = useSelector(selectUserRole) || '';
   const userName = useSelector(selectname);
   const userImageUrl = useSelector(selectUserImageUrl);
+
+  // Capitalize role for display
+  const displayRole = userRole.charAt(0).toUpperCase() + userRole.slice(1);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] p-4 sm:p-6 md:p-10 bg-base-300 text-base-content">
       <div className="flex flex-col items-center mb-6 animate-fade-in max-w-full px-2 sm:px-4 md:px-0">
-        {userImageUrl ? (
-          <img
-            src={userImageUrl}
-            alt={`${userName || 'User'} avatar`}
-            className="w-20 h-20 sm:w-24 sm:h-24 rounded-full mb-4 object-cover border-4 border-primary"
-          />
-        ) : (
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full mb-4  flex items-center justify-center text-4xl sm:text-5xl ">
-            {userName ? userName.charAt(0).toUpperCase() : 'U'}
+        <div className="avatar mb-4">
+          <div className="w-24 rounded-full ring ring-primary ring-offset-base-100 ring-offset-2">
+            {userImageUrl ? (
+              <img src={userImageUrl} alt={`${userName || 'User'} avatar`} className="object-cover" />
+            ) : (
+              <div className="flex items-center justify-center w-full h-full bg-neutral text-neutral-content text-5xl font-bold">
+                {userName ? userName.charAt(0).toUpperCase() : 'U'}
+              </div>
+            )}
           </div>
-        )}
+        </div>
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-2 text-center">
           Welcome, <span className="text-primary">{userName || 'User'}</span>!
         </h1>
+        <div className="badge badge-accent badge-lg mb-2">{displayRole || 'N/A'}</div>
         <p className="text-base sm:text-lg md:text-xl font-medium text-base-content text-opacity-80 text-center">
-          Your Email: <span className="text-accent break-all">{userEmail || 'N/A'}</span>
-        </p>
-        <p className="text-base sm:text-lg md:text-xl font-medium text-base-content text-opacity-80 capitalize text-center">
-          Your Role: <span className="text-accent">{userRole || 'N/A'}</span>
+          <span className="font-semibold">Email:</span> <span className="text-accent break-all">{userEmail || 'N/A'}</span>
         </p>
       </div>
 
       {!isProfileCompleted ? (
-        <div className="bg-warning text-warning-content p-6 rounded-lg shadow-xl mt-8 text-center max-w-lg animate-slide-up mx-4 sm:mx-auto">
-          <p className="text-xl sm:text-2xl font-bold mb-3">Action Required!</p>
-          <p className="mb-5 text-sm sm:text-base">
-            It looks like your profile is not fully set up yet. Completing it will unlock all features and personalize your experience.
-          </p>
-          <Link
-            to="/profile"
-            className="btn btn-warning btn-lg text-warning-content transition-transform transform hover:scale-105"
-          >
+        <div className="alert alert-warning shadow-lg mt-8 max-w-lg animate-slide-up mx-4 sm:mx-auto flex flex-col items-center">
+          <span className="text-xl font-bold mb-2">Action Required!</span>
+          <span className="mb-4 text-sm">
+            Your profile is not fully set up. Complete it to unlock all features and personalize your experience.
+          </span>
+          <Link to="/profile" className="btn btn-warning btn-wide btn-lg">
             Complete Your Profile Now
           </Link>
         </div>
       ) : (
         <div className="w-full max-w-6xl md:mt-6 px-2 sm:px-4 md:px-0">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-8 text-center">Your Quick Access</h2>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-8 text-center">Your Quick Access</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-
-            {userRole.toLowerCase() == 'admin' && (
+            {userRole.toLowerCase() === 'admin' && (
               <>
                 <DashboardLinkCard
                   title="Manage Users"
@@ -104,7 +112,6 @@ const Dashboard = () => {
                 />
               </>
             )}
-
             {userRole.toLowerCase() === 'teacher' && (
               <>
                 <DashboardLinkCard
@@ -116,7 +123,7 @@ const Dashboard = () => {
                 <DashboardLinkCard
                   title="Feedbacks"
                   description="View and respond to student feedback."
-                  to="/feedbacks"
+                  to="/feedback"
                   iconName="feedback"
                 />
                 <DashboardLinkCard
@@ -127,7 +134,7 @@ const Dashboard = () => {
                 />
               </>
             )}
-            {( userRole.toLowerCase() == 'student'&&
+            {userRole.toLowerCase() === 'student' && (
               <>
                 <DashboardLinkCard
                   title="My Courses"
@@ -149,7 +156,6 @@ const Dashboard = () => {
                 />
               </>
             )}
-
           </div>
         </div>
       )}

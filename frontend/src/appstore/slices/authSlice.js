@@ -156,3 +156,4 @@ export const selectAuthLoading = (state) => state.auth.isLoading;
 export const selectAuthErrorMessage = (state) => state.auth.errorMessage;
 export const selectAuthSuccessMessage = (state) => state.auth.successMessage;
 export const selectAuthInfoMessage = (state) => state.auth.infoMessage;
+export const selectIsApproved = (state) => state.auth.isApproved;
