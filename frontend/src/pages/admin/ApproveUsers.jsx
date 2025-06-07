@@ -89,7 +89,7 @@ const ApprovedUsersTable = () => {
                 </td>
                 <td>
                   {user.registrationDateTime
-                    ? new Date(user.registrationDateTime).toLocaleDateString()
+                    ? new Date(user.registrationDateTime).toLocaleString('en-IN')
                     : "N/A"}
                 </td>
                 <td className="text-center">
