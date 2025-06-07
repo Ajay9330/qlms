@@ -29,21 +29,52 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     @Autowired
     private UserRepository userRepository;
 
+    private static final List<String> PUBLIC_PATHS = List.of(
+        "/api/auth/signup",
+        "/api/auth/login"
+    );
+
+    private static final List<String> ALLOWED_PATHS_FOR_UNAPPROVED = List.of(
+        "/api/user/profile",
+        "/api/auth/signup",
+        "/api/auth/login"
+    );
+
     @Override
-protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
-                                FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+                                    FilterChain filterChain) throws ServletException, IOException {
 
-    if (request.getRequestURI().startsWith("/api/auth/signup") || request.getRequestURI().startsWith("/api/auth/login")) {
-        filterChain.doFilter(request, response);
-        return;
-    }
+        String path = request.getRequestURI();
 
-    String token = extractTokenFromCookies(request);
-    if (token != null && jwtUtil.isTokenValid(token)) {
+        if (isPathAllowed(path, PUBLIC_PATHS)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        String token = extractTokenFromCookies(request);
+
+        if (token == null || !jwtUtil.isTokenValid(token)) {
+            sendJsonError(response, HttpServletResponse.SC_UNAUTHORIZED, "Invalid or missing token");
+            return;
+        }
+
         String email = jwtUtil.extractEmail(token);
         var user = userRepository.findByEmail(email).orElse(null);
 
-        if (user != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+        if (user == null) {
+            sendJsonError(response, HttpServletResponse.SC_UNAUTHORIZED, "User not found");
+            return;
+        }
+
+        boolean isUnapprovedOrDisabled = !user.isApproved() || !user.isEnabled();
+
+        if (isUnapprovedOrDisabled && !isPathAllowed(path, ALLOWED_PATHS_FOR_UNAPPROVED)) {
+            sendJsonError(response, HttpServletResponse.SC_FORBIDDEN, "User is not approved or not enabled");
+            return;
+        }
+
+        // Set authentication if not already set
+        if (SecurityContextHolder.getContext().getAuthentication() == null) {
             var authorities = List.of(
                 new SimpleGrantedAuthority("ROLE_" + user.getRole().name())
             );
@@ -52,20 +83,30 @@ protected void doFilterInternal(HttpServletRequest request, HttpServletResponse 
             auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
             SecurityContextHolder.getContext().setAuthentication(auth);
         }
+
+        filterChain.doFilter(request, response);
     }
 
-    filterChain.doFilter(request, response);
-}
-
+    private boolean isPathAllowed(String path, List<String> allowedPaths) {
+        return allowedPaths.stream().anyMatch(path::startsWith);
+    }
 
     private String extractTokenFromCookies(HttpServletRequest request) {
         if (request.getCookies() == null) return null;
 
         for (Cookie cookie : request.getCookies()) {
-            if (cookie.getName().equals("accessToken")) {
+            if ("accessToken".equals(cookie.getName())) {
                 return cookie.getValue();
             }
         }
         return null;
+    }
+
+    private void sendJsonError(HttpServletResponse response, int status, String message) throws IOException {
+        response.setStatus(status);
+        response.setContentType("application/json");
+        String json = String.format("{\"error\": \"%s\"}", message);
+        response.getWriter().write(json);
+        response.getWriter().flush();
     }
 }
