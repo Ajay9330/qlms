@@ -16,29 +16,22 @@ import com.qlms.api.response.UserProfileResponse;
 @Service
 public class UserService {
 
+    private final UserRepository userRepository;
+
     @Autowired
-    private UserRepository userRepository;
+    public UserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
     public UserProfileResponse getProfile(String email) {
-
-        var user = userRepository.findByEmail(email)
-                .orElseThrow(
-                        () -> new RuntimeException("Invalid credentials"));
-
-        return new UserProfileResponse(
-                user.isEnabled(),
-                user.getEmail(),
-                user.getRole(),
-                user.getName(),
-                user.getImageURL(),
-                user.isProfileCompleted(),
-                user.isApproved());
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Invalid credentials"));
+        return user.toUserProfileResponse();
     }
 
     public UserProfileResponse updateProfile(UserUpdatePayload payload, String email) {
-        var user = userRepository.findByEmail(email)
-                .orElseThrow(
-                        () -> new RuntimeException("Invalid credentials"));
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Invalid credentials"));
 
         user.setName(payload.getName());
         user.setImageURL(payload.getImageURL());
@@ -46,48 +39,37 @@ public class UserService {
 
         userRepository.save(user);
 
-        return new UserProfileResponse(
-                user.isEnabled(),
-                user.getEmail(),
-                user.getRole(),
-                user.getName(),
-                user.getImageURL(),
-                user.isProfileCompleted(),
-                user.isApproved());
-
+        return user.toUserProfileResponse();
     }
 
     public List<UserProfileResponse> getUsersList(boolean approved) {
         List<User> users = userRepository.findByApprovedAndRoleNot(approved, Role.ADMIN);
-
         return users.stream()
-                .map(user -> new UserProfileResponse(
-                        user.isEnabled(),
-                        user.getEmail(),
-                        user.getRole(),
-                        user.getName(),
-                        user.getImageURL(),
-                        user.isProfileCompleted(),
-                        user.isApproved()))
+                .map(User::toUserProfileResponse)
                 .collect(Collectors.toList());
     }
-public UserProfileResponse toggleUserStatus(String email) {
-    User user = userRepository.findByEmail(email)
-            .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
 
-    user.setEnabled(!user.isEnabled());
-    User updatedUser = userRepository.save(user);
+    public UserProfileResponse toggleUserStatus(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
 
+        user.setEnabled(!user.isEnabled());
+        User updatedUser = userRepository.save(user);
 
-    return new UserProfileResponse(
-        updatedUser.isEnabled(),
-        updatedUser.getEmail(),
-        updatedUser.getRole(),
-        updatedUser.getName(),
-        updatedUser.getImageURL(),
-        updatedUser.isProfileCompleted(),
-        updatedUser.isApproved()
-    );
-}
+        return updatedUser.toUserProfileResponse();
+    }
 
+    public List<UserProfileResponse> getAllTeachers() {
+        List<User> teachers = userRepository.findByRole(Role.TEACHER);
+        return teachers.stream()
+                .map(User::toUserProfileResponse)
+                .collect(Collectors.toList());
+    }
+
+    public List<UserProfileResponse> searchTeachersByName(String query) {
+        List<User> teachers = userRepository.searchTeachersByName(query);
+        return teachers.stream()
+                .map(User::toUserProfileResponse)
+                .collect(Collectors.toList());
+    }
 }

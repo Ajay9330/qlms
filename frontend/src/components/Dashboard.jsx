@@ -4,7 +4,7 @@ import {
   selectUserEmail,
   selectIsProfileCompleted,
   selectUserRole,
-  selectname,
+  selectName,
   selectUserImageUrl,
 } from '../appstore/slices/authSlice';
 import { Link } from 'react-router';
@@ -47,7 +47,7 @@ const Dashboard = () => {
   const userEmail = useSelector(selectUserEmail);
   const isProfileCompleted = useSelector(selectIsProfileCompleted);
   const userRole = useSelector(selectUserRole) || '';
-  const userName = useSelector(selectname);
+  const userName = useSelector(selectName);
   const userImageUrl = useSelector(selectUserImageUrl);
 
   // Capitalize role for display

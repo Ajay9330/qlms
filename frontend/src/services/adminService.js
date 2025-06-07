@@ -30,7 +30,7 @@ const adminService = {
             email: userEmail
           };
         try {
-            const response = await apiClient.post('/auth/admin/approve-user', payload);
+            const response = await apiClient.post('/user/approve-user', payload);
             return response.data;
         } catch (error) {
             console.error(`Error approving user ${userEmail}:`, error.response?.data || error.message);
@@ -54,7 +54,17 @@ const adminService = {
             console.error(`Error toggling status for ${email}:`, error.response?.data || error.message);
             throw error;
         }
-    }
+    },
+
+    createCourse: async (payload) => {
+        const response = await apiClient.post('/course/create', payload);
+        return response.data;
+      },
+
+    getTeachers: async () => {
+        const response = await apiClient.get('/user/teachers');
+        return response.data;
+      }
 };
 
 export default adminService;

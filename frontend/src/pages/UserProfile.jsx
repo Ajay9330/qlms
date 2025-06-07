@@ -2,13 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import {
   selectUserEmail,
-  selectname,
+  selectName,
   selectUserImageUrl,
   selectUserRole,
   selectIsProfileCompleted,
   updateUserProfile,
   profileCompleted,
-  selectIsApproved, // <-- Make sure this selector exists in your authSlice
+  selectUserIsApproved, // <-- Make sure this selector exists in your authSlice
 } from '../appstore/slices/authSlice';
 import authService from '../services/authService';
 
@@ -32,11 +32,11 @@ export const UserProfile = () => {
   const dispatch = useDispatch();
 
   const userEmail = useSelector(selectUserEmail);
-  const displayName = useSelector(selectname);
+  const displayName = useSelector(selectName);
   const imageURL = useSelector(selectUserImageUrl);
   const role = useSelector(selectUserRole);
   const isProfileCompleted = useSelector(selectIsProfileCompleted);
-  const isApproved = useSelector(selectIsApproved); // <-- Approval status
+  const isApproved = useSelector(selectUserIsApproved); // <-- Approval status
 
   const [editMode, setEditMode] = useState(false);
   const [formData, setFormData] = useState({
