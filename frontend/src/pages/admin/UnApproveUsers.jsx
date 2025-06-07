@@ -123,7 +123,7 @@ export const UnApproveUsersTable = () => {
                         <span className="badge badge-warning badge-sm">No</span>
                       )}
                   </td>
-                  <td>{new Date(user.registeredOn).toLocaleDateString()}</td>
+                  <td>{new Date(user.registrationDateTime).toLocaleString('en-IN')}</td>
                   <td className="text-center">
                     <button
                       className={`btn btn-success btn-sm mr-2 ${actionLoadingId === user.email ? 'loading' : ''}`}
