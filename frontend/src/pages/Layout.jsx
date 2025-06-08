@@ -1,8 +1,8 @@
 import React from "react";
 import {  selectIsSidebarOpen } from "../appstore/slices/uiSlice";
 import { useSelector } from "react-redux";
-import { Header } from "../components/Header";
-import { SideBar } from "../components/Sidebar";
+import { Header } from "../components/common/Header";
+import { SideBar } from "../components/common/Sidebar";
 import { Outlet } from "react-router";
 import { selectIsProfileCompleted } from "../appstore/slices/authSlice";
 const Layout = () => {
