@@ -1,57 +1,56 @@
 import React, { useState, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router';
-import authService from '../services/authService';
+import {
+    loginRequest,
+    loginSuccess,
+    loginFailure,
+    selectAuthLoading,
+    selectAuthErrorMessage,
+    selectAuthSuccessMessage,
+    selectAuthInfoMessage,
+    setErrorMessage,
+    clearMessages,
+} from '../../appstore/slices/authSlice';
+import authService from '../../services/authService';
 
-const Signup = () => {
+const Login = () => {
+    const dispatch = useDispatch();
+    const isLoading = useSelector(selectAuthLoading);
+    const errorMessage = useSelector(selectAuthErrorMessage);
+    const successMessage = useSelector(selectAuthSuccessMessage);
+    const infoMessage = useSelector(selectAuthInfoMessage);
+
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [role, setRole] = useState('STUDENT');
-
-    const [isLoading, setIsLoading] = useState(false);
-    const [errorMessage, setErrorMessage] = useState(null);
-    const [successMessage, setSuccessMessage] = useState(null);
 
     useEffect(() => {
         let timer;
-        if (errorMessage || successMessage) {
+        if (errorMessage || successMessage || infoMessage) {
             timer = setTimeout(() => {
-                setErrorMessage(null);
-                setSuccessMessage(null);
+                dispatch(clearMessages());
             }, 2000);
         }
         return () => clearTimeout(timer);
-    }, [errorMessage, successMessage]);
+    }, [errorMessage, successMessage, infoMessage, dispatch]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        setIsLoading(true);
-        setErrorMessage(null);
-        setSuccessMessage(null);
+        dispatch(loginRequest());
 
         if (!email || !password) {
-            setErrorMessage('Please enter both email and password.');
-            setIsLoading(false);
-            return;
-        }
-
-        if (password.length < 6) {
-            setErrorMessage('Password must be at least 6 characters long.');
-            setIsLoading(false);
+            dispatch(setErrorMessage('Please enter both email and password.'));
             return;
         }
 
         try {
-            const responseMessage = await authService.signup(email, password, role);
-            setSuccessMessage(responseMessage);
-            setEmail('');
-            setPassword('');
-            setRole('STUDENT');
+            const response = await authService.login(email, password);
+
+            dispatch(loginSuccess(response));
         } catch (err) {
-            const message = err.message || 'Signup failed. Please try again.';
-            setErrorMessage(message);
-        } finally {
-            setIsLoading(false);
+            const message = err.message || 'Login failed. Please try again.';
+            dispatch(loginFailure(message));
         }
     };
 
@@ -60,7 +59,7 @@ const Signup = () => {
             <div className="card w-full max-w-md bg-base-100 shadow-xl">
                 <div className="card-body">
                     <h2 className="card-title text-4xl font-extrabold text-center mb-8 justify-center">
-                        Join Us Today!
+                        Welcome Back!
                     </h2>
 
                     {errorMessage && (
@@ -71,6 +70,11 @@ const Signup = () => {
                     {successMessage && (
                         <div role="alert" className="alert alert-success toast toast-end">
                             <span>{successMessage}</span>
+                        </div>
+                    )}
+                    {infoMessage && (
+                        <div role="alert" className="alert alert-info toast toast-end">
+                            <span>{infoMessage}</span>
                         </div>
                     )}
 
@@ -95,27 +99,12 @@ const Signup = () => {
                             </label>
                             <input
                                 type="password"
-                                placeholder="Create a password"
+                                placeholder="Your password"
                                 className="input input-bordered input-primary w-full"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 disabled={isLoading}
                             />
-                        </div>
-
-                        <div className="form-control">
-                            <label className="label">
-                                <span className="label-text text-lg">Role</span>
-                            </label>
-                            <select
-                                className="select select-bordered select-primary w-full"
-                                value={role}
-                                onChange={(e) => setRole(e.target.value)}
-                                disabled={isLoading}
-                            >
-                                <option value="STUDENT">Student</option>
-                                <option value="TEACHER">Teacher</option>
-                            </select>
                         </div>
 
                         <div className="form-control mt-6">
@@ -127,18 +116,18 @@ const Signup = () => {
                                 {isLoading ? (
                                     <>
                                         <span className="loading loading-spinner"></span>
-                                        Signing Up...
+                                        Logging In...
                                     </>
                                 ) : (
-                                    'Sign Up'
+                                    'Login'
                                 )}
                             </button>
                         </div>
                     </form>
 
                     <div className="text-center mt-4">
-                        <p>Already have an account?{' '}
-                            <Link to="/login" className="link link-primary">Login</Link>
+                        <p>Don't have an account?{' '}
+                            <Link to="/signup" className="link link-primary">Sign Up</Link>
                         </p>
                     </div>
                 </div>
@@ -147,4 +136,4 @@ const Signup = () => {
     );
 };
 
-export default Signup;
+export default Login;
