@@ -2,6 +2,7 @@ package com.qlms.api.model;
 
 import java.util.Date;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -28,10 +29,10 @@ public class Feedback {
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
 
-    @Lob
+    @Column(columnDefinition = "TEXT")
     private String feedback;
 
-    @Lob
+    @Column(columnDefinition = "TEXT")
     private String reply;
 
     @Temporal(TemporalType.TIMESTAMP)
