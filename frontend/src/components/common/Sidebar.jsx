@@ -22,7 +22,7 @@ export const SideBar = () => {
   return (
     <>       {(isLoading || isAuthLoading ) && <Loader/>}
 
-      <div className="flex flex-col h-full  ">
+      <div className="flex flex-col h-full bg-base-100  ">
         <div className="flex flex-col pb-2">
           <button
             onClick={() => setModel(true)}

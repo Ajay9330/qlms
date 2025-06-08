@@ -46,7 +46,7 @@ const features = [
 
 const Welcome = () => {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-base-300 text-base-content font-serif py-8 px-4 sm:px-6 lg:px-8 md:mt-20"> 
+    <div className="min-h-screen flex flex-col items-center justify-center  text-base-content font-serif py-8 px-4 sm:px-6 lg:px-8 md:mt-20"> 
       <div className=" text-center space-y-8 sm:space-y-10"> 
         <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-primary leading-tight"> 
           Welcome to <span className="text-secondary">QLMS</span>
