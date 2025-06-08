@@ -1,20 +1,10 @@
-import axios from "axios";
-
-const API_BASE_URL = "http://localhost:8080/api";
-
-axios.defaults.withCredentials = true;
+// src/api/authService.js
+import apiClient from "./apiClient";
 
 const authService = {
   login: async (email, password) => {
     try {
-      const response = await axios.post(
-        `${API_BASE_URL}/auth/login`,
-        {
-          email,
-          password,
-        },
-        { withCredentials: true }
-      );
+      const response = await apiClient.post("/auth/login", { email, password });
       return response.data;
     } catch (error) {
       throw new Error(
@@ -27,15 +17,11 @@ const authService = {
 
   signup: async (email, password, role) => {
     try {
-      const response = await axios.post(
-        `${API_BASE_URL}/auth/signup`,
-        {
-          email,
-          password,
-          role,
-        },
-        { withCredentials: true }
-      );
+      const response = await apiClient.post("/auth/signup", {
+        email,
+        password,
+        role,
+      });
       return response.data;
     } catch (error) {
       throw new Error(
@@ -48,10 +34,8 @@ const authService = {
 
   verifyToken: async (token) => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/auth/me`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      const response = await apiClient.get("/auth/me", {
+        headers: { Authorization: `Bearer ${token}` },
       });
       return response.data;
     } catch (error) {
@@ -63,7 +47,7 @@ const authService = {
 
   logout: async () => {
     try {
-      await axios.post(`${API_BASE_URL}/auth/logout`);
+      await apiClient.post("/auth/logout");
     } catch (error) {
       throw new Error(
         error.response?.data ||
@@ -75,24 +59,18 @@ const authService = {
 
   getCurrentUser: async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/user/profile`, {
-        withCredentials: true,
-      });
+      const response = await apiClient.get("/user/profile");
       return response.data;
     } catch (error) {
       throw new Error(
         error.response?.data || error.message || "Failed to fetch user details."
       );
-      
     }
   },
+
   updateProfile: async (profileData) => {
     try {
-      const response = await axios.put(
-        `${API_BASE_URL}/user/profile`,
-        profileData,
-        { withCredentials: true }
-      );
+      const response = await apiClient.put("/user/profile", profileData);
       return response.data;
     } catch (error) {
       throw new Error(

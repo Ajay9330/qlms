@@ -1,17 +1,13 @@
-import axios from 'axios';
-
-const apiClient = axios.create({
-  baseURL: 'http://localhost:8080/api',
-  withCredentials: true,
-});
+// src/api/courseService.js
+import apiClient from "./apiClient";
 
 const courseService = {
   getAllCourses: async () => {
     try {
-      const response = await apiClient.get('/course/all');
+      const response = await apiClient.get("/course/all");
       return response.data;
     } catch (error) {
-      console.error('Error fetching courses:', error.response?.data || error.message);
+      console.error("Error fetching courses:", error.response?.data || error.message);
       throw error;
     }
   },
@@ -28,10 +24,10 @@ const courseService = {
 
   createCourse: async (payload) => {
     try {
-      const response = await apiClient.post('/course/create', payload);
+      const response = await apiClient.post("/course/create", payload);
       return response.data;
     } catch (error) {
-      console.error('Error creating course:', error.response?.data || error.message);
+      console.error("Error creating course:", error.response?.data || error.message);
       throw error;
     }
   },
