@@ -46,8 +46,9 @@ const features = [
 
 const Welcome = () => {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center  text-base-content font-serif py-8 px-4 sm:px-6 lg:px-8 md:mt-20"> 
+    <div className="min-h-screen  flex flex-col items-center justify-center  text-base-content font-serif px-4 sm:px-6 lg:px-8 "> 
       <div className=" text-center space-y-8 sm:space-y-10"> 
+        <section className='h-[77vh] flex flex-col justify-center gap-10 backdrop-blur-xs bg-base-100/5'>
         <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-primary leading-tight"> 
           Welcome to <span className="text-secondary">QLMS</span>
         </h1>
@@ -70,9 +71,11 @@ const Welcome = () => {
             Signup
           </Link>
         </div>
+        </section>
+       
 
-        <section className="mt-12 sm:mt-16 bg-base-200 rounded-2xl shadow-xl p-6 sm:p-8 md:p-10 lg:p-12"> 
-          <h2 className="text-3xl sm:text-4xl font-bold mb-6 sm:mb-8 text-center text-primary-content">Key Features</h2> 
+        <section className="mt-12 sm:mt-16 bg-base-200/30 backdrop-blur-xs rounded-2xl shadow-xl p-6 sm:p-8 md:p-10 lg:p-12"> 
+          <h2 className="text-3xl sm:text-4xl font-bold mb-6 sm:mb-8 text-center ">Key Features</h2> 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"> 
             {features.map(({ icon, colorClass, title, description }) => (
               <div

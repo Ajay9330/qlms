@@ -7,14 +7,15 @@ import { selectIsDark } from "../../appstore/slices/uiSlice";
 const ParticlesBackground = () => {
   const [init, setInit] = useState(false);
   const isDark = useSelector(selectIsDark);
-  const col = isDark ? "#0d47a1" : "#aaaaaa";
+
+  const backgroundColor = isDark ? "#191e24" : "#f9fbfd"; // dark blue or near white
+  const particleColor = isDark ? "#00ffff" : "#00ffff";   
+  const linkColor = isDark ? "#bbbbbb" : "#66cccc";        
 
   useEffect(() => {
     initParticlesEngine(async (engine) => {
       await loadSlim(engine);
-    }).then(() => {
-      setInit(true);
-    });
+    }).then(() => setInit(true));
   }, []);
 
   const particlesLoaded = (container) => {
@@ -23,83 +24,52 @@ const ParticlesBackground = () => {
 
   const options = useMemo(() => ({
     background: {
-      color: {
-        value: col,
-      },
+      color: { value: backgroundColor },
     },
     fpsLimit: 120,
+    fullScreen: { enable: true, zIndex: 0 },
+    detectRetina: true,
     interactivity: {
+      detectsOn: "window",
       events: {
-        onClick: {
-          enable: true,
-          mode: "push",
-        },
-        onHover: {
-          enable: true,
-          mode: "repulse",
-        },
+        // onClick: { enable: true, mode: "push" },
+        onHover: { enable: true, mode: "repulse" },
+        resize: true,
       },
       modes: {
-        push: {
-          quantity: 4,
-        },
-        repulse: {
-          distance: 200,
-          duration: 0.4,
-        },
+        push: { quantity: 4 },
+        repulse: { distance: 70, duration: 0.4 },
       },
+      parallax: { enable: true, force: 10, smooth: 10 },
     },
     particles: {
-      color: {
-        value: "#ffffff",
-      },
+      color: { value: particleColor },
       links: {
-        color: "#ffffff",
-        distance: 150,
+        color: linkColor,
+        distance: 350,
         enable: true,
-        opacity: 0.5,
+        opacity: 0.4,
         width: 1,
       },
       move: {
-        direction: "none",
         enable: true,
-        outModes: {
-          default: "bounce",
-        },
-        random: false,
-        speed: 6,
-        straight: false,
+        speed: 2,
+        outModes: { default: "out" },
       },
       number: {
-        density: {
-          enable: true,
-        },
-        value: 80,
+        density: { enable: true, area: 400 },
+        value: 100,
       },
-      opacity: {
-        value: 0.5,
-      },
-      shape: {
-        type: "circle",
-      },
-      size: {
-        value: { min: 1, max: 5 },
-      },
+      opacity: { value: 0.5 },
+      shape: { type: "circle" },
+      size: { value: { min: 1, max: 9 } },
     },
-    detectRetina: true,
-  }), [col]);
+    zLayers: 100,
+  }), [backgroundColor, particleColor, linkColor]);
 
-  return (
-    <>
-      {init ? (
-        <Particles
-          id="tsparticles"
-          particlesLoaded={particlesLoaded}
-          options={options}
-        />
-      ) : null}
-    </>
-  );
+  return init ? (
+    <Particles id="tsparticles" options={options} particlesLoaded={particlesLoaded} />
+  ) : null;
 };
 
 export default ParticlesBackground;
