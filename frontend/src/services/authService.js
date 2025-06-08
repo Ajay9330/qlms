@@ -83,6 +83,7 @@ const authService = {
       throw new Error(
         error.response?.data || error.message || "Failed to fetch user details."
       );
+      
     }
   },
   updateProfile: async (profileData) => {

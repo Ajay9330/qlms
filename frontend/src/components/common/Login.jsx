@@ -55,7 +55,7 @@ const Login = () => {
     };
 
     return (
-        <div className="flex items-center justify-center p-4">
+        <div className=" h-full flex items-center justify-center p-4">
             <div className="card w-full max-w-md bg-base-100 shadow-xl">
                 <div className="card-body">
                     <h2 className="card-title text-4xl font-extrabold text-center mb-8 justify-center">
