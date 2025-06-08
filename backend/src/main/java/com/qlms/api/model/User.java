@@ -1,5 +1,7 @@
 package com.qlms.api.model;
 
+import java.time.LocalDate;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -41,6 +43,8 @@ public class User {
     private String imageURL;
 
     private boolean profileCompleted;
+
+    private LocalDate registrationDate = LocalDate.now();
 
 }
 

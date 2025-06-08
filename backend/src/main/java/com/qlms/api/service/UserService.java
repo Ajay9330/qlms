@@ -31,7 +31,9 @@ public class UserService {
                 user.getName(),
                 user.getImageURL(),
                 user.isProfileCompleted(),
-                user.isApproved());
+                user.isApproved(),
+                user.getRegistrationDate()
+        );
     }
 
     public UserProfileResponse updateProfile(UserUpdatePayload payload, String email) {
@@ -52,7 +54,9 @@ public class UserService {
                 user.getName(),
                 user.getImageURL(),
                 user.isProfileCompleted(),
-                user.isApproved());
+                user.isApproved(),
+                user.getRegistrationDate()
+        );
 
     }
 
@@ -67,7 +71,9 @@ public class UserService {
                         user.getName(),
                         user.getImageURL(),
                         user.isProfileCompleted(),
-                        user.isApproved()))
+                        user.isApproved(),
+                        user.getRegistrationDate()
+                ))
                 .collect(Collectors.toList());
     }
 

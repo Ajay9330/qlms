@@ -1,5 +1,7 @@
 package com.qlms.api.response;
 
+import java.time.LocalDate;
+
 import com.qlms.api.model.Role;
 
 
@@ -11,5 +13,6 @@ public record UserProfileResponse(
     String name,
     String imageUrl,
     boolean isProfileCompleted,
-    boolean isApproved
+    boolean isApproved,
+    LocalDate registrationDate
 ) {}
