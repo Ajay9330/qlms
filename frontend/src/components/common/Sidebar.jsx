@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 import { createPortal } from 'react-dom';
-import { Model } from "./utility/Model";
+import { Model } from "../utility/Model";
 import classNames from "classnames";
 import { NavLink } from "react-router";
 import { useSelector } from "react-redux";
-import { selectIsSidebarOpen,selectIsLoading } from "../appstore/slices/uiSlice";
-import { selectUserRole,selectAuthLoading } from "../appstore/slices/authSlice";
-import { Loader } from "./utility/Loader";
+import { selectIsSidebarOpen,selectIsLoading } from "../../appstore/slices/uiSlice";
+import { selectUserRole,selectAuthLoading } from "../../appstore/slices/authSlice";
+import { Loader } from "../utility/Loader";
 export const SideBar = () => {
   const isopen = useSelector(selectIsSidebarOpen);
   const userRole = useSelector(selectUserRole);

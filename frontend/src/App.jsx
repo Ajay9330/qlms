@@ -2,13 +2,13 @@ import React, { useEffect,useState } from "react";
 import { Routes, Route, Navigate } from "react-router"; 
 import { useDispatch, useSelector } from "react-redux";
 import Layout from "./pages/Layout";
-import Login from "./components/Login";
-import Signup from "./components/Signup";
+import Login from "./components/common/Login";
+import Signup from "./components/common/Signup";
 import Dashboard from "./components/Dashboard";
 import FeedbackList from "./components/FeedbackList";
 import { ManageUsers } from "./pages/admin/ManageUsers";
 import { UserProfile } from "./pages/UserProfile";
-import Welcome from "./components/Welcome";
+import Welcome from "./components/common/Welcome";
 import authService from "./services/authService";
 import NotFound from "./components/utility/NotFound";
 import CoursesGrid from './components/courses/CoursesGrid'

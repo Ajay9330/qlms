@@ -1,10 +1,10 @@
 import React from "react";
 import { useDispatch, useSelector } from 'react-redux';
-import { toggleTheme, selectIsDark,toggleSidebar, selectIsSidebarOpen } from '../appstore/slices/uiSlice'; // Import from uiSlice
-import { logout, selectIsAuthenticated, selectIsProfileCompleted, selectUserImageUrl } from "../appstore/slices/authSlice";
+import { toggleTheme, selectIsDark,toggleSidebar, selectIsSidebarOpen } from '../../appstore/slices/uiSlice'; // Import from uiSlice
+import { logout, selectIsAuthenticated, selectIsProfileCompleted, selectUserImageUrl } from "../../appstore/slices/authSlice";
 import { Link } from "react-router";
-import { Loader } from "./utility/Loader";
-import authService from "../services/authService";
+import { Loader } from "../utility/Loader";
+import authService from "../../services/authService";
 
 export const Header = () => {
   const dispatch = useDispatch();
