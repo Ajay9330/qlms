@@ -1,5 +1,6 @@
 package com.qlms.api.controllers.auth;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -48,6 +49,7 @@ public class AuthController {
         User user = new User();
         user.setEmail(payload.getEmail());
         user.setPassword(passwordEncoder.encode(payload.getPassword()));
+        user.setRegistrationDate(LocalDate.now());
 
         String role = payload.getRole().toUpperCase();
 
@@ -159,6 +161,7 @@ public ResponseEntity<UserProfileResponse> login(@RequestBody StudentLoginPayloa
         user.setPassword(passwordEncoder.encode(payload.getPassword()));
         user.setRole(Role.ADMIN);
         user.setApproved(true);
+        user.setRegistrationDate(LocalDate.now());
 
         userRepo.save(user);
         return "Admin signup successful!";
