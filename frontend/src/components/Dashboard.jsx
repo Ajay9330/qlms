@@ -55,6 +55,7 @@ const Dashboard = () => {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] p-4 sm:p-6 md:p-10 bg-base-300 text-base-content">
+      
       <div className="flex flex-col items-center mb-6 animate-fade-in max-w-full px-2 sm:px-4 md:px-0">
         <div className="avatar mb-4">
           <div className="w-24 rounded-full ring ring-primary ring-offset-base-100 ring-offset-2">

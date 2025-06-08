@@ -20,6 +20,7 @@ import {
  loginFailure,
 } from "./appstore/slices/authSlice";
 import { Loader } from "./components/utility/Loader";
+import ParticlesBackground from "./components/common/ParticleBackground";
 
 
 function App() {
@@ -37,7 +38,7 @@ function App() {
         const userData = await authService.getCurrentUser();
         dispatch(loginSuccess(userData));
       } catch (error) {
-        dispatch(loginFailure(error.message));
+        dispatch(loginFailure(JSON.stringify(error)));
       }
     };
     fetchUser();
@@ -59,7 +60,10 @@ function App() {
   }
 
   return (
-    <div className="bg-base-300 min-h-screen">
+    <div className=" min-h-screen">
+      <div className="absolute top-0 left-0 -z-10 ">
+      <ParticlesBackground/>
+      </div>
       <Routes>
         <Route path="/" element={<Layout userRole={userRole} />}>
 
