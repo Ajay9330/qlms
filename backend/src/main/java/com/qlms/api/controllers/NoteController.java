@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.qlms.api.payload.NoteCreatePayload;
@@ -50,5 +51,13 @@ public class NoteController {
 
         var response = noteService.getNotes(topicId, request);
         return new ResponseEntity<GetListOfNotes>(response, HttpStatus.OK);
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<GetListOfNotes> getAllNotesWithFilters(
+            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) Long topicId) {
+        var response = noteService.getNotesWithFilters(userId, topicId);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }
