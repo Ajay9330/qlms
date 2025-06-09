@@ -57,7 +57,7 @@ const CodeEditor = ({
   };
 
   return (
-    <div className="p-6 h-full bg-base-300 rounded-lg shadow-lg mx-auto text-base-content">
+    <div className=" flex h-full flex-col p-6 bg-base-300 rounded-lg shadow-lg mx-auto text-base-content">
 
       <div className="mb-4 flex items-center gap-4">
         <div className="dropdown">
@@ -103,7 +103,7 @@ const CodeEditor = ({
       </div>
 
       <Editor
-        className="h-70"
+        className="flex-1 "
         language={language}
         value={code}
         onChange={onCodeChange}

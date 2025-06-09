@@ -1,18 +1,22 @@
 import React, { useState } from "react";
-import { createPortal } from 'react-dom';
+import { createPortal } from "react-dom";
 import { Model } from "../utility/Model";
 import classNames from "classnames";
-import { NavLink } from "react-router";
+import { NavLink, useParams } from "react-router"; // use react-router-dom
 import { useSelector } from "react-redux";
-import { selectIsSidebarOpen,selectIsLoading } from "../../appstore/slices/uiSlice";
-import { selectUserRole,selectAuthLoading } from "../../appstore/slices/authSlice";
+import { selectIsSidebarOpen, selectIsLoading } from "../../appstore/slices/uiSlice";
+import { selectUserRole, selectAuthLoading } from "../../appstore/slices/authSlice";
 import { Loader } from "../utility/Loader";
+import CourseTopicsSidebar from "../courses/CourseTopicSidebar";
+
 export const SideBar = () => {
   const isopen = useSelector(selectIsSidebarOpen);
   const userRole = useSelector(selectUserRole);
   const [model, setModel] = useState(false);
-  const isAuthLoading=useSelector(selectAuthLoading);
-  const isLoading=useSelector(selectIsLoading);
+  const isAuthLoading = useSelector(selectAuthLoading);
+  const isLoading = useSelector(selectIsLoading);
+
+  const { courseId } = useParams(); // Get courseId from URL
 
   const getNavLinkClasses = (isSidebarOpen) =>
     classNames("navlinks", {
@@ -20,9 +24,10 @@ export const SideBar = () => {
     });
 
   return (
-    <>       {(isLoading || isAuthLoading ) && <Loader/>}
+    <>
+      {(isLoading || isAuthLoading) && <Loader />}
 
-      <div className="flex flex-col h-full bg-base-100  ">
+      <div className="flex flex-col h-full bg-base-100">
         <div className="flex flex-col pb-2">
           <button
             onClick={() => setModel(true)}
@@ -47,20 +52,13 @@ export const SideBar = () => {
                   <span className="text-black font-bold material-symbols-outlined">
                     people
                   </span>
-                  <span className={classNames({ "md:hidden": !isopen })}>
-                    Users
-                  </span>
+                  <span className={classNames({ "md:hidden": !isopen })}>Users</span>
                 </NavLink>
-                <NavLink
-                  className={getNavLinkClasses(isopen)}
-                  to="manage-courses"
-                >
+                <NavLink className={getNavLinkClasses(isopen)} to="manage-courses">
                   <span className="text-black font-bold material-symbols-outlined">
                     school
                   </span>
-                  <span className={classNames({ "md:hidden": !isopen })}>
-                    Courses
-                  </span>
+                  <span className={classNames({ "md:hidden": !isopen })}>Courses</span>
                 </NavLink>
               </>
             )}
@@ -68,27 +66,17 @@ export const SideBar = () => {
             {/* Teacher Specific Links */}
             {userRole === "teacher" && (
               <>
-                <NavLink
-                  className={getNavLinkClasses(isopen)}
-                  to="/courses"
-                >
+                <NavLink className={getNavLinkClasses(isopen)} to="/courses">
                   <span className="text-black font-bold material-symbols-outlined">
                     school
                   </span>
-                  <span className={classNames({ "md:hidden": !isopen })}>
-                    Courses
-                  </span>
+                  <span className={classNames({ "md:hidden": !isopen })}>Courses</span>
                 </NavLink>
-                <NavLink
-                  className={getNavLinkClasses(isopen)}
-                  to="/feedbacks"
-                >
+                <NavLink className={getNavLinkClasses(isopen)} to="/feedbacks">
                   <span className="text-black font-bold material-symbols-outlined">
                     person_add
                   </span>
-                  <span className={classNames({ "md:hidden": !isopen })}>
-                    Feebacks
-                  </span>
+                  <span className={classNames({ "md:hidden": !isopen })}>Feedbacks</span>
                 </NavLink>
               </>
             )}
@@ -96,39 +84,29 @@ export const SideBar = () => {
             {/* Student Specific Links */}
             {userRole === "student" && (
               <>
-                <NavLink
-                  className={getNavLinkClasses(isopen)}
-                  to="/courses"
-                >
+                <NavLink className={getNavLinkClasses(isopen)} to="/courses">
                   <span className="text-black font-bold material-symbols-outlined">
                     book
                   </span>
-                  <span className={classNames({ "md:hidden": !isopen })}>
-                    Courses
-                  </span>
+                  <span className={classNames({ "md:hidden": !isopen })}>Courses</span>
                 </NavLink>
-                <NavLink
-                  className={getNavLinkClasses(isopen)}
-                  to="/study"
-                >
+                <NavLink className={getNavLinkClasses(isopen)} to="/study">
                   <span className="text-black font-bold material-symbols-outlined">
                     grade
                   </span>
-                  <span className={classNames({ "md:hidden": !isopen })}>
-                    Study
-                  </span>
+                  <span className={classNames({ "md:hidden": !isopen })}>Study</span>
                 </NavLink>
               </>
             )}
           </ul>
         </div>
 
-        <ol className="bg-base-300 flex-auto">
-          <li>a</li>
-        </ol>
+        <div className="flex flex-col h-full bg-base-100 p-4 border-t border-base-300 overflow-auto">
+          <CourseTopicsSidebar courseId={courseId} />
+        </div>
       </div>
-      {model && createPortal(<Model close={setModel}>Hi </Model>,document.body)}
 
+      {model && createPortal(<Model close={setModel}>Hi </Model>, document.body)}
     </>
   );
 };
