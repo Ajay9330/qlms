@@ -25,6 +25,7 @@ public class UserService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+    private EmailService emailService;
 
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -101,6 +102,8 @@ public class UserService {
                 
                 userRepository.save(newUser);
                 successfulEmails.add(userDetails.getEmail());
+
+                emailService.sendPasswordResetEmail(userDetails.getEmail());
             } catch (Exception e) {
                 failedEmails.add(userDetails.getEmail() + " (" + e.getMessage() + ")");
             }
