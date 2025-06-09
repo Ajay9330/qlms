@@ -1,6 +1,5 @@
 package com.qlms.api.response;
 
-import java.time.LocalDate;
 
 import com.qlms.api.model.Role;
 import java.time.LocalDateTime;
