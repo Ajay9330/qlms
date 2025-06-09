@@ -1,14 +1,19 @@
 package com.qlms.api.service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.qlms.api.model.Role;
 import com.qlms.api.model.User;
+import com.qlms.api.payload.BulkUserRegistrationPayload;
 import com.qlms.api.payload.UserUpdatePayload;
 import com.qlms.api.repository.UserRepository;
 import com.qlms.api.response.UserProfileResponse;
@@ -19,6 +24,8 @@ public class UserService {
     private final UserRepository userRepository;
 
     @Autowired
+    private PasswordEncoder passwordEncoder;
+
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
@@ -71,5 +78,42 @@ public class UserService {
         return teachers.stream()
                 .map(User::toUserProfileResponse)
                 .collect(Collectors.toList());
+    }
+
+    public Map<String, Object> registerBulkUsers(BulkUserRegistrationPayload payload) {
+        List<String> successfulEmails = new ArrayList<>();
+        List<String> failedEmails = new ArrayList<>();
+        
+        for (BulkUserRegistrationPayload.UserDetails userDetails : payload.getUsers()) {
+            try {
+                if (userRepository.existsByEmail(userDetails.getEmail())) {
+                    failedEmails.add(userDetails.getEmail() + " (Already exists)");
+                    continue;
+                }
+
+                User newUser = new User();
+                newUser.setEmail(userDetails.getEmail());
+                newUser.setPassword(passwordEncoder.encode(userDetails.getPassword()));
+                newUser.setRole(Role.STUDENT);
+                newUser.setEnabled(true);
+                newUser.setApproved(false);
+                newUser.setProfileCompleted(false);
+                
+                userRepository.save(newUser);
+                successfulEmails.add(userDetails.getEmail());
+            } catch (Exception e) {
+                failedEmails.add(userDetails.getEmail() + " (" + e.getMessage() + ")");
+            }
+        }
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("statusCode", 201);
+        result.put("message", "Bulk registration completed");
+        result.put("successCount", successfulEmails.size());
+        result.put("failureCount", failedEmails.size());
+        result.put("successfulEmails", successfulEmails);
+        result.put("failedEmails", failedEmails);
+        
+        return result;
     }
 }
