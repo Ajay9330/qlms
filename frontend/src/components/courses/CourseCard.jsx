@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { GraduationCap, Pencil, ExternalLink, Calendar, Clock } from "lucide-react";
 import { useSelector } from "react-redux";
 import { selectUserRole } from "../../appstore/slices/authSlice";
+import { Link } from "react-router";
 
 const getFallbackImage = (title = "") =>
   `https://picsum.photos/seed/${title
@@ -145,6 +146,7 @@ const CourseCard = ({ course, onEdit = () => {} }) => {
               Edit
             </button>
           )}
+          <Link to={course.id}>
           <button
             className="btn btn-sm btn-outline btn-secondary flex items-center gap-1"
             aria-label={`View course ${course.title}`}
@@ -152,6 +154,8 @@ const CourseCard = ({ course, onEdit = () => {} }) => {
             <ExternalLink className="w-4 h-4" />
             View
           </button>
+          </Link>
+
         </div>
       </div>
     </div>
