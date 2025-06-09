@@ -127,7 +127,7 @@ const CourseForm = ({ course = null, onSuccess, onCancel }) => {
           name="teacherId"
           value={formData.teacherId}
           onChange={handleChange}
-          required
+          // required
           disabled={isLoadingTeachers}
           className="select select-bordered w-full"
         >
