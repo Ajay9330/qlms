@@ -58,7 +58,18 @@ const adminService = {
     getTeachers: async () => {
         const response = await apiClient.get('/user/teachers');
         return response.data;
-      }
+      },
+      
+    bulkRegisterUsers: async (users) => {
+        try {
+            const response = await apiClient.post('/user/bulk-register', { users });
+            return response.data;
+        } catch (error) {
+            console.error('Error bulk registering users:', error.response?.data || error.message);
+            throw error;
+        }
+    },
+    
 };
 
 export default adminService;

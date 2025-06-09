@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { UnApproveUsersTable } from './UnApproveUsers';
 import ApprovedUsersTable from './ApproveUsers';
-
+import BulkUserUploadExcel from '../../components/BulkUserUploadExcel'; // import your upload component
 
 export const ManageUsers = () => {
   const [activeTab, setActiveTab] = useState('pending');
@@ -10,17 +10,22 @@ export const ManageUsers = () => {
     switch (activeTab) {
       case 'pending':
         return (
-          <div className="p-6 bg-base-100 rounded-box shadow-lg min-h-[400px]">
+          <div className="p-6 bg-base-100 rounded-box shadow-lg h-[500px]">
             <UnApproveUsersTable />
           </div>
         );
       case 'approved':
         return (
-          <div className="p-6 bg-base-100 rounded-box shadow-lg min-h-[400px]">
+          <div className="p-6 bg-base-100 rounded-box shadow-lg min-h-[500px]">
             <ApprovedUsersTable />
           </div>
         );
-      
+      case 'upload':
+        return (
+          <div className="p-6 bg-base-100 rounded-box shadow-lg min-h-[500px] ">
+            <BulkUserUploadExcel />
+          </div>
+        );
       default:
         return null;
     }
@@ -51,7 +56,15 @@ export const ManageUsers = () => {
               Approved Users
             </a>
           </li>
-
+          <li>
+            <a
+              className={activeTab === 'upload' ? 'menu-active' : ''}
+              onClick={() => setActiveTab('upload')}
+            >
+              <span className="material-symbols-outlined text-xl">upload_file</span>
+              Bulk Upload
+            </a>
+          </li>
         </ul>
       </div>
 

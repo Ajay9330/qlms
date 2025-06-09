@@ -74,7 +74,7 @@ export const UnApproveUsersTable = () => {
   }
 
   return (
-    <div className="p-6 bg-base-100 rounded-box shadow-lg min-h-[400px]">
+    <div className="">
       {error && (
         <div className="alert alert-error text-error-content mb-4 flex items-center">
           <span className="material-symbols-outlined mr-2">error</span>
