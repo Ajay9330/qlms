@@ -119,4 +119,35 @@ public class NoteService {
 
     }
 
+    public GetListOfNotes getNotesWithFilters(Long userId, Long topicId) {
+        try {
+            List<Note> notes;
+            
+            if (userId != null && topicId != null) {
+                User user = userRepo.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+                Topic topic = topicRepo.findById(topicId)
+                    .orElseThrow(() -> new RuntimeException("Topic not found"));
+                notes = noteRepo.findAllByUserAndTopic(user, topic);
+            } 
+            else if (userId != null) {
+                User user = userRepo.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+                notes = noteRepo.findAllByUser(user);
+            }
+            else if (topicId != null) {
+                Topic topic = topicRepo.findById(topicId)
+                    .orElseThrow(() -> new RuntimeException("Topic not found"));
+                notes = noteRepo.findAllByTopic(topic);
+            }
+            else {
+                notes = noteRepo.findAll();
+            }
+
+            return new GetListOfNotes(200, notes, "Retrieved Successfully");
+        } catch (Exception e) {
+            return new GetListOfNotes(400, null, "Error: " + e.getMessage());
+        }
+    }
+
 }
