@@ -21,6 +21,9 @@ import {
 } from "./appstore/slices/authSlice";
 import { Loader } from "./components/utility/Loader";
 import ParticlesBackground from "./components/common/ParticleBackground";
+import CourseTopics from "./components/courses/CourseTopics";
+import TopicDetail from "./components/courses/TopicDetails";
+import CoursesLayout from "./components/courses/CoursesLayout";
 
 
 function App() {
@@ -72,7 +75,14 @@ function App() {
           <Route path="signup" element={!userRole ? <Signup /> : <Navigate to="/" replace />} />
 
           <Route path="manage-users" element={userRole === "admin" ? <ManageUsers />  : <Navigate to="/" replace />} />
-          <Route path="manage-courses" element={userRole === "admin" ?<CoursesGrid/>: <Navigate to="/" replace />} />
+          <Route
+              path="manage-courses"
+              element={userRole === "admin" ? <CoursesLayout /> : <Navigate to="/" replace />}
+            >
+              <Route index element={<CoursesGrid />} />
+              <Route path=":courseId" element={<CourseTopics />} />
+              <Route path=":courseId/:topicId" element={<TopicDetail />} />
+            </Route>
           <Route path="courses" element={userRole === "teacher" || userRole === "student" ? <p>{userRole === "teacher" ? "Teacher Courses Page" : "Student Courses"}</p> : <Navigate to="/" replace />} />
           <Route path="feedbacks" element={userRole === "teacher" ? <FeedbackList /> : <Navigate to="/" replace />} />
           <Route path="study" element={userRole === "student" ? <p>Student study Page</p> : <Navigate to="/" replace />} />

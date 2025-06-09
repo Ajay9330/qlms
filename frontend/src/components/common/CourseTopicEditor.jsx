@@ -54,8 +54,8 @@ const CourseTopicEditor = () => {
   }, [selectedCourse]);
 
   return (
-    <div className="text-primary h-[95%] mx-auto p-6 bg-base-100 rounded-lg shadow-lg">
-      <div className="flex flex-col sm:flex-row gap-4 mb-6">
+    <div className="text-primary flex flex-col h-[95%] mx-auto p-2 bg-base-100 rounded-lg shadow-lg  ">
+      <div className="flex flex-col sm:flex-row gap-4 mb-6 ">
         <select
           className="select select-bordered select-primary w-full sm:w-1/2"
           value={selectedCourse}
@@ -140,7 +140,7 @@ const CourseTopicEditor = () => {
         </h1>
       </div>
 
-      <div>
+      <div className=" overflow-auto flex-1">
         {activeTab === "code" && (
           <CodeEditor
             initialLanguage="javascript"
@@ -150,13 +150,13 @@ const CourseTopicEditor = () => {
         )}
 
         {activeTab === "notes" && (
-          <div className="border rounded-md p-2 min-h-[400px] bg-base-100">
-            <MDEditor value={notes} onChange={setNotes} height={400} />
+          <div className="border rounded-md p-2 h-full bg-base-100">
+            <MDEditor className="!h-full" value={notes} onChange={setNotes}  />
           </div>
         )}
 
         {activeTab === "feedback" && (
-          <div className="min-h-[400px]">
+          <div className="h-full">
             <FeedbackList courseId={selectedCourse} topicId={selectedTopic} />
           </div>
         )}
