@@ -24,6 +24,7 @@ import ParticlesBackground from "./components/common/ParticleBackground";
 import CourseTopics from "./components/courses/CourseTopics";
 import TopicDetail from "./components/courses/TopicDetails";
 import CoursesLayout from "./components/courses/CoursesLayout";
+import PasswordReset from "./components/common/PasswordReset";
 
 
 function App() {
@@ -73,6 +74,8 @@ function App() {
           <Route index element={userRole ? <Dashboard /> : <Welcome />} />
           <Route path="login" element={!userRole ? <Login /> : <Navigate to="/" replace />} />
           <Route path="signup" element={!userRole ? <Signup /> : <Navigate to="/" replace />} />
+          <Route path="reset-password" element={<PasswordReset />} />
+
 
           <Route path="manage-users" element={userRole === "admin" ? <ManageUsers />  : <Navigate to="/" replace />} />
           <Route
