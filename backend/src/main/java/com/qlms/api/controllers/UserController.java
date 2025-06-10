@@ -94,11 +94,11 @@ public class UserController {
 
     @PostMapping("/bulk-register")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Map<String, Object>> bulkRegisterUsers(
-            @RequestBody BulkUserRegistrationPayload payload) {
+    public ResponseEntity<Map<String, Object>> bulkRegister(@RequestBody BulkUserRegistrationPayload payload) {
         Map<String, Object> response = userService.registerBulkUsers(payload);
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        return ResponseEntity.status(201).body(response);
     }
+    
 
     // --- List All Teachers ---
 

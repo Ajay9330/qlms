@@ -18,6 +18,7 @@ import com.qlms.api.repository.UserRepository;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.transaction.Transactional;
 
 @Service
 public class EmailService {
@@ -63,21 +64,22 @@ public class EmailService {
         }
     }
 
+    @Transactional
     public void sendPasswordResetEmail(String to) {
-
+    
         User user = userRepository.findByEmail(to)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-
-        tokenRepository.findAll().stream()
-                .filter(t -> t.getUser().getId().equals(user.getId()))
-                .forEach(tokenRepository::delete);
-
+    
+        // Efficiently delete any existing token for this user
+        tokenRepository.deleteByUser(user);
+        tokenRepository.flush(); 
+    
         PasswordResetToken token = new PasswordResetToken();
         token.setToken(UUID.randomUUID().toString());
         token.setUser(user);
         token.setExpiryDate(LocalDateTime.now().plusHours(24));
         tokenRepository.save(token);
-
+    
         String subject = "Welcome to QLMS - Set Your Password";
         String htmlContent = """
                     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -101,8 +103,7 @@ public class EmailService {
                         </p>
                     </div>
                 """.formatted(token.getToken());
-
+    
         sendHtmlEmail(to, subject, htmlContent);
     }
-
 }

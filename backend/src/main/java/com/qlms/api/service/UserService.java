@@ -84,52 +84,59 @@ public class UserService {
                 .map(User::toUserProfileResponse)
                 .collect(Collectors.toList());
     }
-
     public Map<String, Object> registerBulkUsers(BulkUserRegistrationPayload payload) {
-        List<String> successfulEmails = new ArrayList<>();
-        List<String> failedEmails = new ArrayList<>();
+        List<Map<String, Object>> userResults = new ArrayList<>();
+        int successCount = 0, failureCount = 0;
 
         for (BulkUserRegistrationPayload.UserDetails userDetails : payload.getUsers()) {
+            Map<String, Object> userResult = new HashMap<>();
+            userResult.put("email", userDetails.getEmail());
+
             try {
                 if (userRepository.existsByEmail(userDetails.getEmail())) {
-                    failedEmails.add(userDetails.getEmail() + " (Already exists)");
-                    continue;
-                }
-
-                String role = userDetails.getRole().toUpperCase();
-
-                if (role.equals("STUDENT") || role.equals("TEACHER")) {
-                    User newUser = new User();
-                    newUser.setEmail(userDetails.getEmail());
-                    newUser.setPassword(passwordEncoder.encode(userDetails.getPassword()));
-                    newUser.setEnabled(true);
-                    newUser.setApproved(false);
-                    newUser.setProfileCompleted(false);
-
-                    newUser.setRole(Role.valueOf(role));
-
-                    userRepository.save(newUser);
-
-                    emailService.sendPasswordResetEmail(userDetails.getEmail());
-                    successfulEmails.add(userDetails.getEmail());
-
+                    userResult.put("status", "failed");
+                    userResult.put("message", "Already exists");
+                    failureCount++;
                 } else {
-                    failedEmails.add(userDetails.getEmail() + " (Invalid Role) ");
-                }
+                    String role = userDetails.getRole().toUpperCase();
 
+                    if (role.equals("STUDENT") || role.equals("TEACHER")) {
+                        User newUser = new User();
+                        newUser.setEmail(userDetails.getEmail());
+                        newUser.setPassword(passwordEncoder.encode(userDetails.getPassword()));
+                        newUser.setEnabled(true);
+                        newUser.setApproved(false);
+                        newUser.setProfileCompleted(false);
+                        newUser.setRole(Role.valueOf(role));
+
+                        userRepository.save(newUser);
+
+                        emailService.sendPasswordResetEmail(userDetails.getEmail());
+
+                        userResult.put("status", "success");
+                        userResult.put("message", "Added");
+                        successCount++;
+                    } else {
+                        userResult.put("status", "failed");
+                        userResult.put("message", "Invalid Role");
+                        failureCount++;
+                    }
+                }
             } catch (Exception e) {
-                failedEmails.add(userDetails.getEmail() + " (" + e.getMessage() + ")");
+                userResult.put("status", "failed");
+                userResult.put("message", e.getMessage());
+                failureCount++;
             }
+
+            userResults.add(userResult);
         }
 
         Map<String, Object> result = new HashMap<>();
-        result.put("statusCode", 201);
+        result.put("results", userResults);
+        result.put("successCount", successCount);
+        result.put("failureCount", failureCount);
         result.put("message", "Bulk registration completed");
-        result.put("successCount", successfulEmails.size());
-        result.put("failureCount", failedEmails.size());
-        result.put("successfulEmails", successfulEmails);
-        result.put("failedEmails", failedEmails);
-
         return result;
     }
+
 }

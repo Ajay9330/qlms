@@ -1,13 +1,17 @@
 // src/components/auth/PasswordReset.jsx
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router"; // Assuming you’re using react-router (not react-router-dom)
+import { useNavigate, useLocation, Link } from "react-router";
 import authService from "../../services/authService";
 import { Lock } from "lucide-react";
 
 const PasswordReset = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const queryParams = new URLSearchParams(location.search);
+  const token = queryParams.get("token");
+
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
   const [successMessage, setSuccessMessage] = useState(null);
@@ -29,11 +33,14 @@ const PasswordReset = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (!token) {
+      setErrorMessage("Invalid or missing token.");
+      return;
+    }
     if (!isPasswordLengthValid) {
       setErrorMessage("Password must be at least 8 characters long.");
       return;
     }
-
     if (!passwordsMatch) {
       setErrorMessage("Passwords do not match.");
       return;
@@ -44,10 +51,13 @@ const PasswordReset = () => {
     setSuccessMessage(null);
 
     try {
-      const msg = await authService.resetPassword(newPassword);
+      const msg = await authService.resetPassword(newPassword, token);
       setSuccessMessage(msg || "Password updated successfully.");
       setNewPassword("");
       setConfirmPassword("");
+      setTimeout(() => {
+        navigate("/"); // Change to "/dashboard" if that's your dashboard route
+      }, 1500);
     } catch (err) {
       setErrorMessage(err.message || "Password reset failed. Please try again.");
     } finally {
@@ -120,7 +130,9 @@ const PasswordReset = () => {
                 required
               />
               {newPassword && !isPasswordLengthValid && (
-                <p className="mt-1 text-sm text-error">Password must be at least 8 characters long</p>
+                <p className="mt-1 text-sm text-error">
+                  Password must be at least 8 characters long
+                </p>
               )}
             </div>
 
@@ -140,7 +152,9 @@ const PasswordReset = () => {
                 required
               />
               {confirmPassword && !passwordsMatch && (
-                <p className="mt-1 text-sm text-error">Passwords do not match</p>
+                <p className="mt-1 text-sm text-error">
+                  Passwords do not match
+                </p>
               )}
             </div>
 
@@ -157,14 +171,14 @@ const PasswordReset = () => {
           </form>
 
           {/* link back */}
-          {/* <div className="text-center mt-4">
+          <div className="text-center mt-4">
             <p>
               Remembered your password?{" "}
               <Link to="/login" className="link link-primary">
                 Log in
               </Link>
             </p>
-          </div> */}
+          </div>
         </div>
       </div>
     </div>

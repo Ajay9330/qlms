@@ -234,7 +234,8 @@ public class AuthController {
     }
 
     @PostMapping("/resend-reset-email")
-    public ResponseEntity<?> resendResetEmail(@RequestParam String email) {
+    public ResponseEntity<?> resendResetEmail(@RequestBody Map<String, String> payload) {
+        String email = payload.get("email");
         try {
             emailService.sendPasswordResetEmail(email);
             return ResponseEntity.ok()
@@ -244,5 +245,7 @@ public class AuthController {
                     .body(Map.of("message", "Failed to send reset email: " + e.getMessage()));
         }
     }
+    
+    
 
 }
