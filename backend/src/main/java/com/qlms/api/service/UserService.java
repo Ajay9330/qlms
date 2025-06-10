@@ -29,8 +29,10 @@ public class UserService {
     @Autowired
     private EmailService emailService;
 
+    @Autowired
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
+        this.emailService = emailService;
     }
 
     public UserProfileResponse getProfile(String email) {
