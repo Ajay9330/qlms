@@ -18,5 +18,6 @@ public class BulkUserRegistrationPayload {
     public static class UserDetails {
         private String email;
         private String password;
+        private String role;
     }
 }
