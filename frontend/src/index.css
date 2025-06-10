@@ -2,7 +2,7 @@
 @plugin "daisyui" {
     themes: all;
   }
-
+@plugin "@tailwindcss/typography";
   ::-webkit-scrollbar {
     width: 8px;
   }

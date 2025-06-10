@@ -9,7 +9,7 @@ const BulkUserUploadExcel = () => {
   const [uploading, setUploading] = useState(false);
   const [uploaded, setUploaded] = useState(false);
 
-  // Handle file selection
+  // Handle file selection and parsing
   const handleFileChange = (e) => {
     setError("");
     setParsedUsers([]);
@@ -25,23 +25,26 @@ const BulkUserUploadExcel = () => {
         const wsname = wb.SheetNames[0];
         const ws = wb.Sheets[wsname];
         const data = XLSX.utils.sheet_to_json(ws, { header: 1 });
-        // Expecting first row as headers: email, password
+
+        // Expecting first row as headers: email, password, role
         const headers = data[0];
         const emailIdx = headers.findIndex(h => h.toLowerCase() === "email");
         const passwordIdx = headers.findIndex(h => h.toLowerCase() === "password");
+        const roleIdx = headers.findIndex(h => h.toLowerCase() === "role");
 
-        if (emailIdx === -1 || passwordIdx === -1) {
-          setError("Excel must have 'email' and 'password' columns.");
+        if (emailIdx === -1 || passwordIdx === -1 || roleIdx === -1) {
+          setError("Excel must have 'email', 'password', and 'role' columns.");
           return;
         }
 
         const users = [];
         for (let i = 1; i < data.length; i++) {
           const row = data[i];
-          if (row[emailIdx] && row[passwordIdx]) {
+          if (row[emailIdx] && row[passwordIdx] && row[roleIdx]) {
             users.push({
               email: row[emailIdx],
-              password: row[passwordIdx]
+              password: row[passwordIdx],
+              role: row[roleIdx].toLowerCase().trim() // normalize
             });
           }
         }
@@ -51,7 +54,7 @@ const BulkUserUploadExcel = () => {
           setParsedUsers(users);
         }
       };
-      reader.readAsArrayBuffer(selectedFile); // Modern and not deprecated!
+      reader.readAsArrayBuffer(selectedFile);
     }
   };
 
@@ -60,15 +63,15 @@ const BulkUserUploadExcel = () => {
     setUploading(true);
     setError("");
     try {
-        await adminService.bulkRegisterUsers(parsedUsers);
-        setUploaded(true);
-        alert("Users uploaded successfully!");
+      await adminService.bulkRegisterUsers(parsedUsers);
+      setUploaded(true);
+      alert("Users uploaded successfully!");
     } catch (err) {
-        setError(err.message || "Upload failed");
+      setError(err.message || "Upload failed");
     } finally {
-        setUploading(false);
+      setUploading(false);
     }
-};
+  };
 
   // Delete a user from the table
   const handleDelete = (index) => {
@@ -105,6 +108,7 @@ const BulkUserUploadExcel = () => {
                   <th>#</th>
                   <th>Email</th>
                   <th>Password</th>
+                  <th>Role</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -114,14 +118,15 @@ const BulkUserUploadExcel = () => {
                     <td>{idx + 1}</td>
                     <td>{user.email}</td>
                     <td>{user.password}</td>
+                    <td>{user.role}</td>
                     <td>
                       <button
-                        className=" btn btn-error btn-xs"
+                        className="btn btn-error btn-xs"
                         onClick={() => handleDelete(idx)}
                       >
-                    <span class="material-symbols-outlined">
-delete
-</span>
+                        <span className="material-symbols-outlined">
+                          delete
+                        </span>
                       </button>
                     </td>
                   </tr>
