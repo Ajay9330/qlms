@@ -1,5 +1,8 @@
 package com.qlms.api.service;
 
+import java.time.LocalDateTime;
+import java.util.UUID;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
@@ -8,11 +11,22 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
+import com.qlms.api.model.PasswordResetToken;
+import com.qlms.api.model.User;
+import com.qlms.api.repository.PasswordResetTokenRepository;
+import com.qlms.api.repository.UserRepository;
+
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 
 @Service
 public class EmailService {
+
+    @Autowired
+    private PasswordResetTokenRepository tokenRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Autowired
     private JavaMailSender javaMailSender;
@@ -38,10 +52,10 @@ public class EmailService {
         try {
             MimeMessage message = javaMailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8"); // true for multipart message
-            helper.setFrom(senderMail); 
+            helper.setFrom(senderMail);
             helper.setTo(to);
             helper.setSubject(subject);
-            helper.setText(htmlContent, true); 
+            helper.setText(htmlContent, true);
             javaMailSender.send(message);
             System.out.println("HTML email sent successfully to: " + to);
         } catch (MessagingException e) {
@@ -50,6 +64,18 @@ public class EmailService {
     }
 
     public void sendPasswordResetEmail(String to) {
+       
+        User user = userRepository.findByEmail(to)
+            .orElseThrow(() -> new RuntimeException("User not found"));
+
+        PasswordResetToken token = new PasswordResetToken();
+        token.setToken(UUID.randomUUID().toString());
+        token.setUser(user);
+        token.setExpiryDate(LocalDateTime.now().plusHours(24));
+        tokenRepository.save(token);
+
+
+
         String subject = "Welcome to QLMS - Set Your Password";
         String htmlContent = """
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -57,7 +83,7 @@ public class EmailService {
                 <p style="color: #34495e;">Hey there,</p>
                 <p style="color: #34495e;">Please click the button below to set your password:</p>
                 <div style="text-align: center; margin: 30px 0;">
-                    <a href="http://localhost:5173/reset-password" 
+                    <a href="http://localhost:5173/reset-password?token=%s" 
                        style="background-color: #3498db; 
                               color: white; 
                               padding: 12px 24px; 
@@ -69,10 +95,11 @@ public class EmailService {
                 </div>
                 <p style="color: #7f8c8d; font-size: 0.9em;">
                     If you didn't request this, please ignore this email.
+                    This link will expire in 24 hours.
                 </p>
             </div>
-        """;
-        
+        """.formatted(token.getToken());
+
         sendHtmlEmail(to, subject, htmlContent);
     }
 
