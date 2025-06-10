@@ -1,6 +1,7 @@
 package com.qlms.api.controllers.auth;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -11,10 +12,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.qlms.api.model.PasswordResetToken;
 import com.qlms.api.model.Role;
 import com.qlms.api.model.User;
+import com.qlms.api.payload.ResetPasswordPayload;
 import com.qlms.api.payload.StudentLoginPayload;
 import com.qlms.api.payload.StudentSignupPayload;
+import com.qlms.api.repository.PasswordResetTokenRepository;
 import com.qlms.api.repository.UserRepository;
 import com.qlms.api.response.UserProfileResponse;
 import com.qlms.api.utils.JwtUtil;
@@ -26,6 +30,9 @@ import jakarta.servlet.http.HttpServletResponse;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
+
+    @Autowired
+    private PasswordResetTokenRepository tokenRepository;
 
     @Autowired
     private UserRepository userRepo;
@@ -49,7 +56,7 @@ public class AuthController {
 
         String role = payload.getRole().toUpperCase();
 
-        if(role.equals("STUDENT") || role.equals("TEACHER")) {
+        if (role.equals("STUDENT") || role.equals("TEACHER")) {
 
             user.setRole(Role.valueOf(role));
             user.setApproved(false);
@@ -57,44 +64,43 @@ public class AuthController {
             userRepo.save(user);
             return "Signup successful!";
 
-        }
-        else {
+        } else {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             return "Invalid request";
         }
 
     }
 
-@PostMapping("/login")
-public ResponseEntity<UserProfileResponse> login(@RequestBody StudentLoginPayload payload, HttpServletResponse response) {
-    User user = userRepo.findByEmail(payload.getEmail())
-            .orElseThrow(() -> new RuntimeException("Invalid credentials"));
+    @PostMapping("/login")
+    public ResponseEntity<UserProfileResponse> login(@RequestBody StudentLoginPayload payload,
+            HttpServletResponse response) {
+        User user = userRepo.findByEmail(payload.getEmail())
+                .orElseThrow(() -> new RuntimeException("Invalid credentials"));
 
-    if (!passwordEncoder.matches(payload.getPassword(), user.getPassword())) {
-        throw new RuntimeException("Invalid credentials");
+        if (!passwordEncoder.matches(payload.getPassword(), user.getPassword())) {
+            throw new RuntimeException("Invalid credentials");
+        }
+
+        String accessToken = jwtUtil.generateAccessToken(user);
+        String refreshToken = jwtUtil.generateRefreshToken(user);
+
+        Cookie accessCookie = new Cookie("accessToken", accessToken);
+        accessCookie.setHttpOnly(true);
+        accessCookie.setPath("/");
+        accessCookie.setMaxAge(60 * 60);
+
+        Cookie refreshCookie = new Cookie("refreshToken", refreshToken);
+        refreshCookie.setHttpOnly(true);
+        refreshCookie.setPath("/");
+        refreshCookie.setMaxAge(7 * 24 * 60 * 60);
+
+        response.addCookie(accessCookie);
+        response.addCookie(refreshCookie);
+
+        UserProfileResponse loggedInUser = user.toUserProfileResponse();
+
+        return ResponseEntity.ok(loggedInUser);
     }
-
-    String accessToken = jwtUtil.generateAccessToken(user);
-    String refreshToken = jwtUtil.generateRefreshToken(user);
-
-    Cookie accessCookie = new Cookie("accessToken", accessToken);
-    accessCookie.setHttpOnly(true);
-    accessCookie.setPath("/");
-    accessCookie.setMaxAge(60 * 60);
-
-    Cookie refreshCookie = new Cookie("refreshToken", refreshToken);
-    refreshCookie.setHttpOnly(true);
-    refreshCookie.setPath("/");
-    refreshCookie.setMaxAge(7 * 24 * 60 * 60);
-
-    response.addCookie(accessCookie);
-    response.addCookie(refreshCookie);
-
-    UserProfileResponse loggedInUser = user.toUserProfileResponse();
-
-    return ResponseEntity.ok(loggedInUser);
-}
-
 
     @GetMapping("/refresh")
     public String refreshToken(HttpServletRequest request, HttpServletResponse response) {
@@ -195,5 +201,31 @@ public ResponseEntity<UserProfileResponse> login(@RequestBody StudentLoginPayloa
         return "Admin login successful";
     }
 
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(@RequestBody ResetPasswordPayload payload) {
+        PasswordResetToken resetToken = tokenRepository.findByToken(payload.getToken());
+
+        if (resetToken == null) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "Invalid token"));
+        }
+
+        if (resetToken.getExpiryDate().isBefore(LocalDateTime.now())) {
+            tokenRepository.delete(resetToken);
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "Token has expired"));
+        }
+
+        User user = resetToken.getUser();
+        System.out.println(user);
+        user.setPassword(passwordEncoder.encode(payload.getNewPassword()));
+        user.setApproved(true);
+        userRepo.save(user);
+
+        tokenRepository.delete(resetToken);
+
+        return ResponseEntity.ok()
+                .body(Map.of("message", "Password reset successfully", "approved", true));
+    }
 
 }
