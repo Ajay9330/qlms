@@ -64,9 +64,13 @@ public class EmailService {
     }
 
     public void sendPasswordResetEmail(String to) {
-       
+
         User user = userRepository.findByEmail(to)
-            .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        tokenRepository.findAll().stream()
+                .filter(t -> t.getUser().getId().equals(user.getId()))
+                .forEach(tokenRepository::delete);
 
         PasswordResetToken token = new PasswordResetToken();
         token.setToken(UUID.randomUUID().toString());
@@ -74,31 +78,29 @@ public class EmailService {
         token.setExpiryDate(LocalDateTime.now().plusHours(24));
         tokenRepository.save(token);
 
-
-
         String subject = "Welcome to QLMS - Set Your Password";
         String htmlContent = """
-            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                <h1 style="color: #2c3e50;">Welcome to QLMS!</h1>
-                <p style="color: #34495e;">Hey there,</p>
-                <p style="color: #34495e;">Please click the button below to set your password:</p>
-                <div style="text-align: center; margin: 30px 0;">
-                    <a href="http://localhost:5173/reset-password?token=%s" 
-                       style="background-color: #3498db; 
-                              color: white; 
-                              padding: 12px 24px; 
-                              text-decoration: none; 
-                              border-radius: 4px;
-                              display: inline-block;">
-                        Set Your Password
-                    </a>
-                </div>
-                <p style="color: #7f8c8d; font-size: 0.9em;">
-                    If you didn't request this, please ignore this email.
-                    This link will expire in 24 hours.
-                </p>
-            </div>
-        """.formatted(token.getToken());
+                    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                        <h1 style="color: #2c3e50;">Welcome to QLMS!</h1>
+                        <p style="color: #34495e;">Hey there,</p>
+                        <p style="color: #34495e;">Please click the button below to set your password:</p>
+                        <div style="text-align: center; margin: 30px 0;">
+                            <a href="http://localhost:5173/reset-password?token=%s"
+                               style="background-color: #3498db;
+                                      color: white;
+                                      padding: 12px 24px;
+                                      text-decoration: none;
+                                      border-radius: 4px;
+                                      display: inline-block;">
+                                Set Your Password
+                            </a>
+                        </div>
+                        <p style="color: #7f8c8d; font-size: 0.9em;">
+                            If you didn't request this, please ignore this email.
+                            This link will expire in 24 hours.
+                        </p>
+                    </div>
+                """.formatted(token.getToken());
 
         sendHtmlEmail(to, subject, htmlContent);
     }
