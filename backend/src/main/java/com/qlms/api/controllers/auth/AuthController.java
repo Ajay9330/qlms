@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.qlms.api.model.PasswordResetToken;
@@ -22,6 +23,7 @@ import com.qlms.api.repository.PasswordResetTokenRepository;
 import com.qlms.api.repository.UserRepository;
 import com.qlms.api.response.UserProfileResponse;
 import com.qlms.api.utils.JwtUtil;
+import com.qlms.api.service.EmailService;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -42,6 +44,9 @@ public class AuthController {
 
     @Autowired
     private JwtUtil jwtUtil;
+
+    @Autowired
+    private EmailService emailService;
 
     @PostMapping("/signup")
     public String signup(@RequestBody StudentSignupPayload payload, HttpServletResponse response) {
@@ -226,6 +231,18 @@ public class AuthController {
 
         return ResponseEntity.ok()
                 .body(Map.of("message", "Password reset successfully", "approved", true));
+    }
+
+    @PostMapping("/resend-reset-email")
+    public ResponseEntity<?> resendResetEmail(@RequestParam String email) {
+        try {
+            emailService.sendPasswordResetEmail(email);
+            return ResponseEntity.ok()
+                    .body(Map.of("message", "Password reset email sent successfully"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "Failed to send reset email: " + e.getMessage()));
+        }
     }
 
 }
