@@ -69,6 +69,20 @@ const adminService = {
             throw error;
         }
     },
+    resendResetEmail: async (email) => {
+        try {
+            const response = await apiClient.post(
+                '/auth/resend-reset-email',
+                { email } 
+            );
+            return response.data;
+        } catch (error) {
+            console.error(`Error resending reset email to ${email}:`, error.response?.data || error.message);
+            throw error;
+        }
+    },
+    
+    
     
 };
 
