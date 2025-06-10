@@ -84,7 +84,7 @@ public class UserService {
     public Map<String, Object> registerBulkUsers(BulkUserRegistrationPayload payload) {
         List<String> successfulEmails = new ArrayList<>();
         List<String> failedEmails = new ArrayList<>();
-        
+
         for (BulkUserRegistrationPayload.UserDetails userDetails : payload.getUsers()) {
             try {
                 if (userRepository.existsByEmail(userDetails.getEmail())) {
@@ -92,18 +92,26 @@ public class UserService {
                     continue;
                 }
 
-                User newUser = new User();
-                newUser.setEmail(userDetails.getEmail());
-                newUser.setPassword(passwordEncoder.encode(userDetails.getPassword()));
-                newUser.setRole(Role.STUDENT);
-                newUser.setEnabled(true);
-                newUser.setApproved(false);
-                newUser.setProfileCompleted(false);
-                
-                userRepository.save(newUser);
-                successfulEmails.add(userDetails.getEmail());
+                String role = userDetails.getRole().toUpperCase();
 
-                emailService.sendPasswordResetEmail(userDetails.getEmail());
+                if (role.equals("STUDENT") || role.equals("TEACHER")) {
+                    User newUser = new User();
+                    newUser.setEmail(userDetails.getEmail());
+                    newUser.setPassword(passwordEncoder.encode(userDetails.getPassword()));
+                    newUser.setEnabled(true);
+                    newUser.setApproved(false);
+                    newUser.setProfileCompleted(false);
+
+                    newUser.setRole(Role.valueOf(role));
+
+                    userRepository.save(newUser);
+                    successfulEmails.add(userDetails.getEmail());
+
+                    emailService.sendPasswordResetEmail(userDetails.getEmail());
+                } else {
+                    failedEmails.add(userDetails.getEmail() + " (Invalid Role) ");
+                }
+
             } catch (Exception e) {
                 failedEmails.add(userDetails.getEmail() + " (" + e.getMessage() + ")");
             }
@@ -116,7 +124,7 @@ public class UserService {
         result.put("failureCount", failedEmails.size());
         result.put("successfulEmails", successfulEmails);
         result.put("failedEmails", failedEmails);
-        
+
         return result;
     }
 }
