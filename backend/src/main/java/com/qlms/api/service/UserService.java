@@ -25,6 +25,8 @@ public class UserService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
     private EmailService emailService;
 
     public UserService(UserRepository userRepository) {
@@ -105,9 +107,10 @@ public class UserService {
                     newUser.setRole(Role.valueOf(role));
 
                     userRepository.save(newUser);
-                    successfulEmails.add(userDetails.getEmail());
 
                     emailService.sendPasswordResetEmail(userDetails.getEmail());
+                    successfulEmails.add(userDetails.getEmail());
+
                 } else {
                     failedEmails.add(userDetails.getEmail() + " (Invalid Role) ");
                 }

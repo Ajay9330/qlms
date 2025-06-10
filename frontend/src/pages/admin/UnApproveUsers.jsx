@@ -88,7 +88,7 @@ export const UnApproveUsersTable = () => {
           <p>No users awaiting approval at the moment. All clear!</p>
         </div>
       ) : (
-        <div className="overflow-x-auto shadow-xl rounded-box">
+        <div className="overflow-x-auto  h-[500px] shadow-xl rounded-box">
           <table className="table w-full table-zebra">
             <thead>
               <tr className='bg-base-300'>
