@@ -80,6 +80,21 @@ const authService = {
       );
     }
   },
+  // --- Add this function below ---
+  resetPassword: async (newPassword, token) => {
+    try {
+      const payload = { newPassword, token };
+      const response = await apiClient.post("/auth/reset-password", payload);
+      return response.data.message || "Password reset successfully";
+    } catch (error) {
+      throw new Error(
+        error.response?.data?.message ||
+          error.response?.data ||
+          error.message ||
+          "Password reset failed. Please try again."
+      );
+    }
+  },
 };
 
 export default authService;
