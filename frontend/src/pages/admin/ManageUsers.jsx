@@ -10,7 +10,7 @@ export const ManageUsers = () => {
     switch (activeTab) {
       case 'pending':
         return (
-          <div className="p-6 bg-base-100 rounded-box shadow-lg h-[500px]">
+          <div className="p-6 bg-base-100 rounded-box shadow-lg min-h-[500px]">
             <UnApproveUsersTable />
           </div>
         );
