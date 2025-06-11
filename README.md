@@ -35,7 +35,7 @@ Using Docker is the simplest way to get QLMS running as it handles all dependenc
     First, get the QLMS project onto your local machine.
 
     ```bash
-    git clone [https://gitlab.com/akryadav/qlms.git](https://gitlab.com/akryadav/qlms.git)
+    git clone https://gitlab.com/akryadav/qlms.git
     ```
 
 2. ****Navigate to the project root directory:****
@@ -113,7 +113,7 @@ If you prefer to run the applications directly without Docker, follow these step
     If you haven't already, clone the QLMS project:
 
     ```bash
-    git clone [https://gitlab.com/akryadav/qlms.git](https://gitlab.com/akryadav/qlms.git)
+    git clone https://gitlab.com/akryadav/qlms.git
     ```
 
 #### 2.1. Run the Backend Application
