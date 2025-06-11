@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  backend:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://ep-plain-morning-a1hmv2as-pooler.ap-southeast-1.aws.neon.tech/qlms_db
+      - SPRING_DATASOURCE_USERNAME=qlms_db_owner
+      - SPRING_DATASOURCE_PASSWORD=npg_leGI6oyNuQ0B
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    networks:
+      - qlms-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    environment:
+      - VITE_API_URL=http://localhost:8080/api
+    networks:
+      - qlms-network
+
+  db:
+    image: postgres:14-alpine
+    ports:
+      - "5433:5433"
+    environment:
+      - POSTGRES_DB=qlms_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - qlms-network
+
+volumes:
+  postgres_data:
+
+networks:
+  qlms-network:
+    driver: bridge
