@@ -1,12 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import topicService from "../../services/topicService";
-import SimpleMDE from "react-simplemde-editor";
-import "easymde/dist/easymde.min.css";
-import ReactMarkdown from "react-markdown";
+import MDEditor from "@uiw/react-md-editor";
 import { useSelector } from "react-redux";
 import { selectUserRole } from "../../appstore/slices/authSlice";
+import { selectIsDark } from "../../appstore/slices/uiSlice";
 import { Edit, Save, X } from "lucide-react";
+import initialMd from "../../data/samplemd.md?raw"; // <--- Import as raw text
 
 const TopicDetail = () => {
   const { topicId } = useParams();
@@ -15,33 +15,25 @@ const TopicDetail = () => {
   const [error, setError] = useState(null);
 
   const [editMode, setEditMode] = useState(false);
-  const [content, setContent] = useState("");
+  // Use initialMd as default
+  const [content, setContent] = useState(initialMd);
   const [saving, setSaving] = useState(false);
 
   const userRole = useSelector(selectUserRole);
-
-  // Ref to store the editor instance
-  const mdeInstanceRef = useRef(null);
+  const isDark = useSelector(selectIsDark);
 
   useEffect(() => {
     setLoading(true);
-    topicService.getTopicById(topicId)
+    setError(null);
+    topicService
+      .getTopicById(topicId)
       .then((data) => {
         setTopic(data);
-        setContent(data.content || "");
+        setContent(data.content || initialMd); // fallback to initialMd if no content
       })
-      .catch(err => setError(err.message || "Failed to load topic"))
+      .catch((err) => setError(err.message || "Failed to load topic"))
       .finally(() => setLoading(false));
   }, [topicId]);
-
-  // Focus the editor when entering edit mode
-  useEffect(() => {
-    if (editMode && mdeInstanceRef.current) {
-      setTimeout(() => {
-        mdeInstanceRef.current.codemirror.focus();
-      }, 0);
-    }
-  }, [editMode]);
 
   const handleSave = async () => {
     setSaving(true);
@@ -64,8 +56,10 @@ const TopicDetail = () => {
   if (error) return <p className="text-red-600">Error: {error}</p>;
   if (!topic) return <p>Topic not found</p>;
 
+  const colorMode = isDark ? "dark" : "light";
+
   return (
-    <article className="w-full mx-auto p-4">
+    <div className="w-full mx-auto p-4">
       <h3 className="text-lg font-semibold mb-2">{topic.name}</h3>
       {userRole === "admin" && (
         <div className="mb-4">
@@ -78,12 +72,15 @@ const TopicDetail = () => {
             </button>
           ) : (
             <div className="mb-2">
-              <SimpleMDE
+              <MDEditor
                 value={content}
                 onChange={setContent}
-                options={{ spellChecker: false, minHeight: "200px" }}
-                getMdeInstance={instance => {
-                  mdeInstanceRef.current = instance;
+                className=" w-full"
+                preview="edit"
+                data-color-mode={colorMode}
+                textareaProps={{
+                  placeholder: "Write your markdown content here...",
+                  autoFocus: true,
                 }}
               />
               <div className="flex gap-2 mt-2">
@@ -98,7 +95,7 @@ const TopicDetail = () => {
                   className="btn btn-ghost btn-sm flex items-center gap-1"
                   onClick={() => {
                     setEditMode(false);
-                    setContent(topic.content);
+                    setContent(topic.content || initialMd);
                   }}
                 >
                   <X size={18} /> Cancel
@@ -109,11 +106,16 @@ const TopicDetail = () => {
         </div>
       )}
       {!editMode && (
-        <div className="prose ">
-          <ReactMarkdown>{topic.content}</ReactMarkdown>
+        <div  data-color-mode={colorMode} className=" max-w-fit ">
+          <MDEditor.Markdown
+            source={topic.content}
+            style={{ background: "transparent" }}
+            className=" text-wrap porse"
+           
+          />
         </div>
       )}
-    </article>
+    </div>
   );
 };
 
