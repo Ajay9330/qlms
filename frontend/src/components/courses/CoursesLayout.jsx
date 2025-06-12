@@ -6,9 +6,9 @@ const CoursesLayout = () => {
   const { courseId } = useParams();
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex w-full ">
 
-      <main className="flex-1 ">
+      <main className="flex-1 w-full">
         <Outlet />
       </main>
     </div>
