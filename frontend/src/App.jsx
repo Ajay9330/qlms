@@ -25,6 +25,7 @@ import CourseTopics from "./components/courses/CourseTopics";
 import TopicDetail from "./components/courses/TopicDetails";
 import CoursesLayout from "./components/courses/CoursesLayout";
 import PasswordReset from "./components/common/PasswordReset";
+import NotesCodeDashboard from "./components/NotesCodeDashboard";
 
 
 function App() {
@@ -86,9 +87,9 @@ function App() {
               <Route path=":courseId" element={<CourseTopics />} />
               <Route path=":courseId/:topicId" element={<TopicDetail />} />
             </Route>
-          <Route path="courses" element={userRole === "teacher" || userRole === "student" ? <p>{userRole === "teacher" ? "Teacher Courses Page" : "Student Courses"}</p> : <Navigate to="/" replace />} />
-          <Route path="feedbacks" element={userRole === "teacher" ? <FeedbackList /> : <Navigate to="/" replace />} />
-          <Route path="study" element={userRole === "student" ? <p>Student study Page</p> : <Navigate to="/" replace />} />
+            <Route path="courses" element={userRole === "teacher" || userRole === "student" ? <CoursesGrid role={userRole} /> : <Navigate to="/" replace />} />
+            <Route path="feedbacks" element={userRole === "teacher" ? <FeedbackList /> : <Navigate to="/" replace />} />
+          <Route path="study" element={userRole === "student" ? <NotesCodeDashboard/> : <Navigate to="/" replace />} />
           <Route path="profile" element={userRole ? <UserProfile /> : <Navigate to="/" replace />} />
         </Route>
        
