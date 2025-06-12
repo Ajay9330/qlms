@@ -1,0 +1,17 @@
+[
+    {
+      "id": "n1",
+      "title": "React Basics",
+      "note": "# React is a JavaScript library for building UI.",
+      "topic": "frontend",
+      "date": "2025-06-12T10:30:00Z"
+    },
+    {
+      "id": "n2",
+      "title": "REST APIs",
+      "note": "## REST stands for Representational State Transfer...",
+      "topic": "backend",
+      "date": "2025-06-10T14:45:00Z"
+    }
+  ]
+  
