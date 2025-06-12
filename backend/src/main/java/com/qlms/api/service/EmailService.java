@@ -35,6 +35,9 @@ public class EmailService {
     @Value("${spring.mail.username}")
     private String senderMail;
 
+    @Value("${frontend.url}")
+    private String frontendURL;
+
     public void sendSimpleEmail(String to, String subject, String text) {
         try {
             SimpleMailMessage message = new SimpleMailMessage();
@@ -87,7 +90,7 @@ public class EmailService {
                         <p style="color: #34495e;">Hey there,</p>
                         <p style="color: #34495e;">Please click the button below to set your password:</p>
                         <div style="text-align: center; margin: 30px 0;">
-                            <a href="http://localhost:5173/reset-password?token=%s"
+                            <a href="%s/reset-password?token=%s"
                                style="background-color: #3498db;
                                       color: white;
                                       padding: 12px 24px;
@@ -102,7 +105,7 @@ public class EmailService {
                             This link will expire in 24 hours.
                         </p>
                     </div>
-                """.formatted(token.getToken());
+                """.formatted(frontendURL, token.getToken());
     
         sendHtmlEmail(to, subject, htmlContent);
     }

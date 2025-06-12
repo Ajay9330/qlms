@@ -29,5 +29,9 @@ public class Checklist {
     @ManyToOne
     @JoinColumn(name = "topic", referencedColumnName = "id")
     private Topic topic;
+
+    @ManyToOne
+    @JoinColumn(name = "course", referencedColumnName = "id")
+    private Course course;
     
 }
