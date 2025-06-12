@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { Link, useParams, NavLink } from "react-router"; // updated import
+import { useParams, NavLink } from "react-router"; // Use react-router-dom!
+import { useSelector } from "react-redux";
 import topicService from "../../services/topicService";
+import { selectIsSidebarOpen } from "../../appstore/slices/uiSlice";
 
 const CourseTopicsSidebar = ({ courseId: propCourseId }) => {
   const params = useParams();
   const courseId = propCourseId || params.courseId;
+  const isSidebarOpen = useSelector(selectIsSidebarOpen);
 
   const [topics, setTopics] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -34,40 +37,57 @@ const CourseTopicsSidebar = ({ courseId: propCourseId }) => {
       .finally(() => setLoading(false));
   }, [courseId]);
 
-  if (!courseId) {
-    return null;
-  }
-
-  if (loading) {
-    return <p className="p-4">Loading topics...</p>;
-  }
-
-  if (error) {
-    return <p className="p-4 text-red-600">Error: {error}</p>;
-  }
-
-  if (topics.length === 0) {
-    return <p className="p-4 text-gray-500">No topics found for this course.</p>;
-  }
+  if (!courseId) return null;
+  if (loading) return <p className="p-2">Loading topics...</p>;
+  if (error) return <p className="p-2 text-red-600">Error: {error}</p>;
+  if (topics.length === 0) return <p className="p-2 text-gray-500">No topics found for this course.</p>;
 
   return (
-    <nav className="p-4 overflow-y-auto max-h-full">
-      <h3 className="font-semibold mb-2">Topics</h3>
-      <ul className="menu bg-base-200">
-        {topics.map((topic) => {
-
-          return (
-            <li key={topic.id}>
-              <NavLink
-                to={`/manage-courses/${courseId}/${topic.id}`} // Removed "topics" from path
-                activeClassName="menu-active"
-              >
-                {topic.name}
-              </NavLink>
-            </li>
-          );
-        })}
+    <nav className="h-full overflow-y-auto bg-base-200">
+      {isSidebarOpen && (
+        <h3 className="font-semibold mb-2 px-3 pt-3">Topics</h3>
+      )}
+    {isSidebarOpen ? (
+      // Sidebar Open: Show topic names
+      <ul className="menu p-2 w-full rounded-box bg-base-300">
+        {topics.map((topic, idx) => (
+          <li key={topic.id} className="mb-1 last:mb-0">
+            <NavLink
+              to={`/manage-courses/${courseId}/${topic.id}`}
+              className={({ isActive }) =>
+                "menu-link w-full flex items-center px-4 py-2 rounded-lg transition-colors duration-150" +
+                (isActive
+                  ? " bg-primary text-primary-content font-semibold shadow"
+                  : " ")
+              }
+              title={topic.name}
+            >
+              {topic.name}
+            </NavLink>
+          </li>
+        ))}
       </ul>
+    ) : (
+      // Sidebar Closed: Show only numbers
+      <ul className="menu p-1 w-full rounded-box bg-base-300">
+        {topics.map((topic, idx) => (
+          <li key={topic.id} className="mb-1 last:mb-0">
+            <NavLink
+              to={`/manage-courses/${courseId}/${topic.id}`}
+              className={({ isActive }) =>
+                "menu-link w-full flex items-center justify-center px-2 py-2 rounded-lg transition-colors duration-150" +
+                (isActive
+                  ? " bg-primary text-primary-content font-semibold shadow"
+                  : " ")
+              }
+              title={topic.name} // Tooltip for accessibility
+            >
+              {idx + 1}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    )}
     </nav>
   );
 };

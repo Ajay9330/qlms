@@ -101,7 +101,7 @@ export const SideBar = () => {
           </ul>
         </div>
 
-        <div className="flex flex-col h-full bg-base-100 p-4 border-t border-base-300 overflow-auto">
+        <div className="flex flex-col h-full bg-base-100  border-t border-base-300 overflow-auto">
           <CourseTopicsSidebar courseId={courseId} />
         </div>
       </div>
