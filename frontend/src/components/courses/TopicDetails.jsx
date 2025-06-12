@@ -6,7 +6,7 @@ import { useSelector } from "react-redux";
 import { selectUserRole } from "../../appstore/slices/authSlice";
 import { selectIsDark } from "../../appstore/slices/uiSlice";
 import { Edit, Save, X } from "lucide-react";
-import initialMd from "../../data/samplemd.md?raw"; // <--- Import as raw text
+import initialMd from "../../data/samplemd.md?raw";
 
 const TopicDetail = () => {
   const { topicId } = useParams();
@@ -15,7 +15,6 @@ const TopicDetail = () => {
   const [error, setError] = useState(null);
 
   const [editMode, setEditMode] = useState(false);
-  // Use initialMd as default
   const [content, setContent] = useState(initialMd);
   const [saving, setSaving] = useState(false);
 
@@ -29,7 +28,7 @@ const TopicDetail = () => {
       .getTopicById(topicId)
       .then((data) => {
         setTopic(data);
-        setContent(data.content || initialMd); // fallback to initialMd if no content
+        setContent(data.content || initialMd);
       })
       .catch((err) => setError(err.message || "Failed to load topic"))
       .finally(() => setLoading(false));
@@ -52,69 +51,85 @@ const TopicDetail = () => {
     }
   };
 
-  if (loading) return <p>Loading topic details...</p>;
-  if (error) return <p className="text-red-600">Error: {error}</p>;
-  if (!topic) return <p>Topic not found</p>;
+  if (loading)
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <span className="loading loading-spinner text-primary"></span>
+        <span className="ml-2 text-lg">Loading topic details...</span>
+      </div>
+    );
+  if (error)
+    return (
+      <div className="alert alert-error shadow-lg my-8 mx-auto max-w-lg">
+        <span>Error: {error}</span>
+      </div>
+    );
+  if (!topic)
+    return (
+      <div className="alert alert-warning shadow-lg my-8 mx-auto">
+        <span>Topic not found</span>
+      </div>
+    );
 
   const colorMode = isDark ? "dark" : "light";
 
   return (
-    <div className="w-full mx-auto p-4">
-      <h3 className="text-lg font-semibold mb-2">{topic.name}</h3>
-      {userRole === "admin" && (
-        <div className="mb-4">
-          {!editMode ? (
+    <div className=" w-full ">
+              <div className="flex sticky top-0 bg-base-200 border-2 border-b-0 border-black/5 p-2 z-20 justify-between items-center ">
+          <h3 className="text-2xl font-bold text-primary">{topic.name}</h3>
+          {!editMode && userRole === "admin" && (
             <button
-              className="btn btn-primary btn-sm mb-2 flex items-center gap-1"
+              className="btn btn-primary btn-sm flex items-center gap-1"
               onClick={() => setEditMode(true)}
             >
-              <Edit size={18} /> Edit Content (Markdown)
+              <Edit size={18} /> Edit
             </button>
-          ) : (
-            <div className="mb-2">
-              <MDEditor
-                value={content}
-                onChange={setContent}
-                className=" w-full"
-                preview="edit"
-                data-color-mode={colorMode}
-                textareaProps={{
-                  placeholder: "Write your markdown content here...",
-                  autoFocus: true,
-                }}
-              />
-              <div className="flex gap-2 mt-2">
-                <button
-                  className="btn btn-success btn-sm flex items-center gap-1"
-                  onClick={handleSave}
-                  disabled={saving}
-                >
-                  <Save size={18} /> {saving ? "Saving..." : "Save"}
-                </button>
-                <button
-                  className="btn btn-ghost btn-sm flex items-center gap-1"
-                  onClick={() => {
-                    setEditMode(false);
-                    setContent(topic.content || initialMd);
-                  }}
-                >
-                  <X size={18} /> Cancel
-                </button>
-              </div>
-            </div>
           )}
         </div>
-      )}
-      {!editMode && (
-        <div  data-color-mode={colorMode} className=" max-w-fit ">
-          <MDEditor.Markdown
-            source={topic.content}
-            style={{ background: "transparent" }}
-            className=" text-wrap porse"
-           
-          />
-        </div>
-      )}
+      <div className="   ">
+        
+
+
+        {userRole === "admin" && editMode && (
+          <div className="flex flex-col h-[85vh]">
+            <MDEditor
+              value={content}
+              onChange={setContent}
+              className="w-full flex-1 "
+              data-color-mode={colorMode}
+
+            />
+            <div className="flex gap-2 mt-4">
+              <button
+                className="btn btn-success btn-sm flex items-center gap-1"
+                onClick={handleSave}
+                disabled={saving}
+              >
+                <Save size={18} /> {saving ? "Saving..." : "Save"}
+              </button>
+              <button
+                className="btn btn-ghost btn-sm flex items-center gap-1"
+                onClick={() => {
+                  setEditMode(false);
+                  setContent(topic.content || initialMd);
+                }}
+              >
+                <X size={18} /> Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
+        {!editMode && topic.content && topic.content.trim() !== "" && (
+          <div
+            data-color-mode={colorMode}
+            className="max-w-none rounded-lg"
+          >
+            <MDEditor.Markdown source={topic.content} className="w-full p-4" />
+          </div>
+        )}
+
+      </div>
     </div>
   );
 };
