@@ -21,7 +21,7 @@ const Layout = () => {
           <SideBar />
         </div>
         }
-        <div className="  overflow-auto flex-1">
+        <div className=" bg-base-300  overflow-auto flex-1">
             
             <Outlet />
         </div>
