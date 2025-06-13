@@ -53,7 +53,7 @@ const CourseTopicsSidebar = ({ courseId: propCourseId }) => {
         {topics.map((topic, idx) => (
           <li key={topic.id} className="mb-1 last:mb-0">
             <NavLink
-              to={`/manage-courses/${courseId}/${topic.id}`}
+              to={`/courses/${courseId}/${topic.id}`}
               className={({ isActive }) =>
                 "menu-link w-full flex items-center px-4 py-2 rounded-lg transition-colors duration-150" +
                 (isActive
@@ -73,7 +73,7 @@ const CourseTopicsSidebar = ({ courseId: propCourseId }) => {
         {topics.map((topic, idx) => (
           <li key={topic.id} className="mb-1 last:mb-0">
             <NavLink
-              to={`/manage-courses/${courseId}/${topic.id}`}
+              to={`/courses/${courseId}/${topic.id}`}
               className={({ isActive }) =>
                 "menu-link w-full flex items-center justify-center px-2 py-2 rounded-lg transition-colors duration-150" +
                 (isActive

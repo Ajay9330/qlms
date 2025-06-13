@@ -54,7 +54,7 @@ export const SideBar = () => {
                   </span>
                   <span className={classNames({ "md:hidden": !isopen })}>Users</span>
                 </NavLink>
-                <NavLink className={getNavLinkClasses(isopen)} to="manage-courses">
+                <NavLink className={getNavLinkClasses(isopen)} to="courses">
                   <span className="text-black font-bold material-symbols-outlined">
                     school
                   </span>
