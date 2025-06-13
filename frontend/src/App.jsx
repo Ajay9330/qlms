@@ -80,8 +80,8 @@ function App() {
 
           <Route path="manage-users" element={userRole === "admin" ? <ManageUsers />  : <Navigate to="/" replace />} />
           <Route
-              path="manage-courses"
-              element={userRole === "admin" ? <CoursesLayout /> : <Navigate to="/" replace />}
+              path="courses"
+              element={userRole === "admin"|| userRole=="student" || userRole=="teacher" ? <CoursesLayout /> : <Navigate to="/" replace />}
             >
               <Route index element={<CoursesGrid />} />
               <Route path=":courseId" element={<CourseTopics />} />
