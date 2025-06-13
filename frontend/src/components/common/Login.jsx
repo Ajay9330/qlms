@@ -127,7 +127,7 @@ const Login = () => {
 
                     <div className="text-center mt-4">
                         <p>Don't have an account?{' '}
-                            <Link to="/signup" className="link link-primary">Sign Up</Link>
+                            <Link to="/forgot-password" className="link link-primary">Forgot-Password</Link>
                         </p>
                     </div>
                 </div>

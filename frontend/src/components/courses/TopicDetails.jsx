@@ -75,7 +75,7 @@ const TopicDetail = () => {
 
   return (
     <div className=" w-full ">
-              <div className="flex sticky top-0 bg-base-200 border-2 border-b-0 border-black/5 p-2 z-20 justify-between items-center ">
+              <div className="flex sticky top-0 bg-base-200 border-2 border-b-0 border-black/5 p-2 z-[1] justify-between items-center ">
           <h3 className="text-2xl font-bold text-primary">{topic.name}</h3>
           {!editMode && userRole === "admin" && (
             <button

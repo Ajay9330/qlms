@@ -31,13 +31,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private static final List<String> PUBLIC_PATHS = List.of(
         "/api/auth/signup",
-        "/api/auth/login"
+        "/api/auth/login",
+        "/api/auth/resend-reset-email"
     );
 
     private static final List<String> ALLOWED_PATHS_FOR_UNAPPROVED = List.of(
         "/api/user/profile",
         "/api/auth/signup",
-        "/api/auth/login"
+        "/api/auth/login",
+        "/api/auth/resend-reset-email"
     );
 
     @Override

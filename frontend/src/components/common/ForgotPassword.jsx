@@ -1,28 +1,35 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router';
-import authService from '../../services/authService';
-import { Mail, Lock, User } from 'lucide-react';
-import ParticlesBackground from './ParticleBackground';
+import { Link, useNavigate } from 'react-router'; // <-- useNavigate for redirect
+import adminService from '../../services/adminService';
+import { Mail } from 'lucide-react';
 
-const Signup = () => {
+const ForgotPassword = () => {
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [role, setRole] = useState('STUDENT');
-
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
   const [successMessage, setSuccessMessage] = useState(null);
 
+  const navigate = useNavigate(); // <-- For redirect
+
   useEffect(() => {
     let timer;
-    if (errorMessage || successMessage) {
+    if (successMessage) {
+      timer = setTimeout(() => {
+        navigate('/login');
+      }, 2000); // Redirect after 2 seconds
+    }
+    return () => clearTimeout(timer);
+  }, [successMessage, navigate]);
+
+  useEffect(() => {
+    let timer;
+    if (errorMessage) {
       timer = setTimeout(() => {
         setErrorMessage(null);
-        setSuccessMessage(null);
       }, 3000);
     }
     return () => clearTimeout(timer);
-  }, [errorMessage, successMessage]);
+  }, [errorMessage]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -31,26 +38,21 @@ const Signup = () => {
     setErrorMessage(null);
     setSuccessMessage(null);
 
-    if (!email || !password) {
-      setErrorMessage('Please enter both email and password.');
-      setIsLoading(false);
-      return;
-    }
-
-    if (password.length < 6) {
-      setErrorMessage('Password must be at least 6 characters long.');
+    if (!email) {
+      setErrorMessage('Please enter your email.');
       setIsLoading(false);
       return;
     }
 
     try {
-      const responseMessage = await authService.signup(email, password, role);
-      setSuccessMessage(responseMessage);
+      // Call your actual forgot password API method
+      const response = await adminService.resendResetEmail(email);
+      setSuccessMessage(
+        response?.message || "If this email exists, a reset link has been sent."
+      );
       setEmail('');
-      setPassword('');
-      setRole('STUDENT');
     } catch (err) {
-      const message = err.message || 'Signup failed. Please try again.';
+      const message = err.message || 'Failed to send reset link. Please try again.';
       setErrorMessage(message);
     } finally {
       setIsLoading(false);
@@ -58,13 +60,11 @@ const Signup = () => {
   };
 
   return (
-
-    <div className="h-full flex items-center justify-center p-4 ">
-     <div className="card w-full max-w-md bg-base-100 shadow-xl">
-
+    <div className="h-full flex items-center justify-center p-4">
+      <div className="card w-full max-w-md bg-base-100 shadow-xl">
         <div className="card-body">
-          <h2 className="card-title text-4xl font-extrabold text-center mb-8 justify-center">
-            Join Us Today!
+          <h2 className="card-title text-3xl font-extrabold text-center mb-8 justify-center">
+            Forgot Password
           </h2>
 
           {errorMessage && (
@@ -122,52 +122,20 @@ const Signup = () => {
               />
             </div>
 
-            <div className="form-control">
-              <label className="label flex items-center gap-2">
-                <Lock size={20} className="text-primary" />
-                <span className="label-text text-lg">Password</span>
-              </label>
-              <input
-                type="password"
-                placeholder="Create a password"
-                className="input input-bordered input-primary w-full"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={isLoading}
-                required
-              />
-            </div>
-
-            <div className="form-control">
-              <label className="label flex items-center gap-2">
-                <User size={20} className="text-primary" />
-                <span className="label-text text-lg">Role</span>
-              </label>
-              <select
-                className="select select-bordered select-primary w-full"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                disabled={isLoading}
-              >
-                <option value="STUDENT">Student</option>
-                <option value="TEACHER">Teacher</option>
-              </select>
-            </div>
-
             <div className="form-control mt-6">
               <button
                 type="submit"
                 className={`btn btn-primary w-full text-xl ${isLoading ? 'loading' : ''}`}
                 disabled={isLoading}
               >
-                {isLoading ? 'Signing Up...' : 'Sign Up'}
+                {isLoading ? 'Sending...' : 'Send Reset Link'}
               </button>
             </div>
           </form>
 
           <div className="text-center mt-4">
             <p>
-              Already have an account?{' '}
+              Remembered your password?{' '}
               <Link to="/login" className="link link-primary">
                 Login
               </Link>
@@ -179,4 +147,4 @@ const Signup = () => {
   );
 };
 
-export default Signup;
+export default ForgotPassword;
