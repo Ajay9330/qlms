@@ -77,7 +77,7 @@ const CoursesGrid = () => {
             <h1 className="text-3xl sm:text-4xl font-bold text-base-content">
               Our Courses
             </h1>
-            <button onClick={openCreateForm} className="btn btn-primary">
+            <button onClick={openCreateForm} className="btn btn-neutral">
               Create New Course
             </button>
           </div>

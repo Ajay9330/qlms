@@ -136,7 +136,7 @@ const CourseForm = ({ course = null, onSuccess, onCancel }) => {
           </option>
           {teachers.map((teacher) => (
             <option key={teacher.id} value={teacher.id}>
-              {teacher.name}
+              {teacher.email}
             </option>
           ))}
         </select>

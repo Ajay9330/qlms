@@ -3,7 +3,6 @@ import { Routes, Route, Navigate } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import Layout from "./pages/Layout";
 import Login from "./components/common/Login";
-import Signup from "./components/common/Signup";
 import Dashboard from "./components/Dashboard";
 import FeedbackList from "./components/FeedbackList";
 import { ManageUsers } from "./pages/admin/ManageUsers";
@@ -26,6 +25,7 @@ import TopicDetail from "./components/courses/TopicDetails";
 import CoursesLayout from "./components/courses/CoursesLayout";
 import PasswordReset from "./components/common/PasswordReset";
 import NotesCodeDashboard from "./components/NotesCodeDashboard";
+import ForgotPassword from "./components/common/ForgotPassword";
 
 
 function App() {
@@ -74,14 +74,14 @@ function App() {
 
           <Route index element={userRole ? <Dashboard /> : <Welcome />} />
           <Route path="login" element={!userRole ? <Login /> : <Navigate to="/" replace />} />
-          <Route path="signup" element={!userRole ? <Signup /> : <Navigate to="/" replace />} />
+          <Route path="forgot-password" element={!userRole ?<ForgotPassword/> : <Navigate to="/" replace />} />
           <Route path="reset-password" element={<PasswordReset />} />
 
 
           <Route path="manage-users" element={userRole === "admin" ? <ManageUsers />  : <Navigate to="/" replace />} />
           <Route
-              path="manage-courses"
-              element={userRole === "admin" ? <CoursesLayout /> : <Navigate to="/" replace />}
+              path="courses"
+              element={userRole === "admin"|| userRole=="student" || userRole=="teacher" ? <CoursesLayout /> : <Navigate to="/" replace />}
             >
               <Route index element={<CoursesGrid />} />
               <Route path=":courseId" element={<CourseTopics />} />

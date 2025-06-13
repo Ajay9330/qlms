@@ -85,7 +85,7 @@ const CourseTopics = () => {
               )}\nClick to manage →`}
             >
               <Link
-                to={`/manage-courses/${courseId}/${topic.id}`}
+                to={`/courses/${courseId}/${topic.id}`}
                 className="relative card bg-base-100 border
                            shadow-md hover:shadow-2xl transition
                            hover:border-blue-500 dark:hover:border-blue-400 group"
