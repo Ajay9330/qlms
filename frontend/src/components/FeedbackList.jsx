@@ -1,5 +1,21 @@
 import React, { useState } from "react";
 import feedbackDataRaw from "../data/dummyFeedbackData.json";
+import {
+  MessageSquare,
+  CalendarDays,
+  Tag,
+  Reply,
+  Edit,
+  PlusCircle,
+} from "lucide-react";
+
+const ratingLabels = {
+  1: { text: "Little Good", color: "bg-red-100 text-red-700" },
+  2: { text: "Somewhat Good", color: "bg-orange-100 text-orange-700" },
+  3: { text: "Good", color: "bg-yellow-100 text-yellow-800" },
+  4: { text: "Very Good", color: "bg-green-100 text-green-700" },
+  5: { text: "Excellent", color: "bg-blue-100 text-blue-700" },
+};
 
 const FeedbackList = () => {
   const [feedbackData, setFeedbackData] = useState(feedbackDataRaw);
@@ -19,13 +35,13 @@ const FeedbackList = () => {
     setFeedbackData(updatedData);
     setEditingId(null);
     setReplyInput("");
-    console.log(`Updated reply for ${id}: ${replyInput.trim()}`);
   };
 
   return (
-    <div className=" mx-auto p-6 bg-base-200 rounded-box shadow-lg">
-      <h2 className="text-3xl font-bold mb-6 text-center text-primary">
-        📋 All Student Feedback
+    <div className="mx-auto max-w-7xl p-6 bg-base-200 rounded-box shadow-xl">
+      <h2 className="text-4xl font-semibold mb-8 text-center text-primary flex items-center justify-center gap-3">
+        <MessageSquare size={30} />
+        All Student Feedback
       </h2>
 
       {feedbackData.length === 0 ? (
@@ -33,99 +49,102 @@ const FeedbackList = () => {
           <span>No feedback available yet.</span>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-          {feedbackData.map((item) => (
-            <div
-              key={item.id}
-              className="card bg-base-100 shadow-md border border-base-300"
-            >
-              <div className="card-body">
-                <h3 className="card-title text-secondary">Anonymous</h3>
-                <p className="text-base-content mb-2">{item.feedback}</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {feedbackData.map((item) => {
+            const label = ratingLabels[item.rating];
 
-                <div className="text-sm text-gray-500">
-                  <p>📅 Feedback Date: {item.feedback_date}</p>
-                  <p>📌 Topic: {item.topic}</p>
-                </div>
-
-                <div className="mt-2">
-                  <div className="rating">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <input
-                        key={star}
-                        type="radio"
-                        name={`rating-${item.id}`}
-                        className="mask mask-star-2 bg-orange-400"
-                        disabled
-                        checked={item.rating === star}
-                        readOnly
-                      />
-                    ))}
-                  </div>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Rating: {item.rating}/5
+            return (
+              <div
+                key={item.id}
+                className="card bg-base-100 shadow-md border border-base-300 rounded-2xl hover:shadow-xl hover:shadow-primary/40 transition-shadow duration-300 p-4 flex flex-col justify-between"
+              >
+                <div className="card-body">
+                  <h3 className="card-title text-secondary">Anonymous</h3>
+                  <p className="text-base-content mb-3 leading-relaxed">
+                    {item.feedback}
                   </p>
-                </div>
 
-                <div className="mt-3">
-                  {editingId === item.id ? (
-                    <div>
-                      <textarea
-                        className="textarea textarea-bordered w-full mb-2"
-                        value={replyInput}
-                        onChange={(e) => setReplyInput(e.target.value)}
-                        placeholder="Write a reply..."
-                      ></textarea>
-                      <div className="flex gap-2">
+                  <div className="text-sm text-gray-500 space-y-1 mb-2">
+                    <p className="flex items-center gap-1">
+                      <CalendarDays size={16} />
+                      <span>Feedback Date: {item.feedback_date}</span>
+                    </p>
+                    <p className="flex items-center gap-1">
+                      <Tag size={16} />
+                      <span>Topic: {item.topic}</span>
+                    </p>
+                  </div>
+
+                  <div className="mt-2">
+                    <span
+                      className={`inline-block px-3 py-1 text-xs font-semibold rounded-full ${label.color}`}
+                    >
+                      Rating: {item.rating} – {label.text}
+                    </span>
+                  </div>
+
+                  <div className="mt-4">
+                    {editingId === item.id ? (
+                      <div>
+                        <textarea
+                          className="textarea textarea-bordered w-full mb-3"
+                          value={replyInput}
+                          onChange={(e) => setReplyInput(e.target.value)}
+                          placeholder="Write a reply..."
+                        ></textarea>
+                        <div className="flex gap-2">
+                          <button
+                            className="btn btn-sm btn-success flex items-center gap-1"
+                            onClick={() => handleReplySubmit(item.id)}
+                          >
+                            <Reply size={16} />
+                            Save Reply
+                          </button>
+                          <button
+                            className="btn btn-sm btn-outline"
+                            onClick={() => {
+                              setEditingId(null);
+                              setReplyInput("");
+                            }}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : item.reply ? (
+                      <div>
+                        <p className="text-green-700 mt-2">
+                          <strong>Reply:</strong> {item.reply}
+                        </p>
+                        <p className="text-xs text-gray-400 mb-2 flex items-center gap-1">
+                          <CalendarDays size={14} />
+                          Replied on: {item.reply_date}
+                        </p>
                         <button
-                          className="btn btn-sm btn-success"
-                          onClick={() => handleReplySubmit(item.id)}
-                        >
-                          Save Reply
-                        </button>
-                        <button
-                          className="btn btn-sm btn-outline"
+                          className="btn btn-sm btn-outline btn-primary flex items-center gap-1"
                           onClick={() => {
-                            setEditingId(null);
-                            setReplyInput("");
+                            setEditingId(item.id);
+                            setReplyInput(item.reply);
                           }}
                         >
-                          Cancel
+                          <Edit size={16} />
+                          Edit Reply
                         </button>
                       </div>
-                    </div>
-                  ) : item.reply ? (
-                    <div>
-                      <p className="text-green-700">
-                        <strong>Reply:</strong> {item.reply}
-                      </p>
-                      <p className="text-xs text-gray-400 mb-2">
-                        🗓️ Replied on: {item.reply_date}
-                      </p>
+                    ) : (
                       <button
-                        className="btn btn-sm btn-outline btn-primary"
-                        onClick={() => {
-                          setEditingId(item.id);
-                          setReplyInput(item.reply);
-                        }}
-                      >
-                        ✏️ Edit Reply
-                      </button>
-                    </div>
-                  ) : (
-                    <div>
-                      <button
-                        className="btn btn-sm btn-primary"
+                        className="btn btn-sm btn-primary flex items-center gap-1 mt-2"
                         onClick={() => setEditingId(item.id)}
                       >
-                        ➕ Add Reply
+                        <PlusCircle size={16} />
+                        Add Reply
                       </button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

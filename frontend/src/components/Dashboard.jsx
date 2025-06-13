@@ -33,7 +33,7 @@ const lucideIcons = {
 
 const DashboardLinkCard = ({ title, description, to, iconName }) => (
   <Link to={to} className="w-full">
-    <div className="card bg-base-200 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 cursor-pointer">
+    <div className="card bg-base-200 shadow-xl hover:shadow-lg hover:shadow-primary transition-all duration-300 hover:-translate-y-1 cursor-pointer">
       <div className="card-body items-center text-center">
         <div className="mb-2 text-secondary">{lucideIcons[iconName]}</div>
         <h3 className="card-title text-lg md:text-xl">{title}</h3>
@@ -96,20 +96,20 @@ const Dashboard = () => {
                 <DashboardLinkCard
                   title="Manage Users"
                   description="Access user accounts and permissions."
-                  to="/manage"
+                  to="/manage-users"
                   iconName="group"
                 />
                 <DashboardLinkCard
-                  title="System Settings"
-                  description="Configure application-wide settings."
-                  to="/settings"
-                  iconName="settings"
+                  title="Courses"
+                  description="Manage all courses and content."
+                  to="/courses"
+                  iconName="book"
                 />
                 <DashboardLinkCard
-                  title="Admin Reports"
-                  description="View system analytics and reports."
-                  to="/reports"
-                  iconName="analytics"
+                  title="profile"
+                  description="Manage your details and preferences."
+                  to="/profile"
+                  iconName="account_circle"
                 />
               </>
             )}
@@ -124,7 +124,7 @@ const Dashboard = () => {
                 <DashboardLinkCard
                   title="Feedbacks"
                   description="View and respond to student feedback."
-                  to="/feedback"
+                  to="/feedbacks"
                   iconName="feedback"
                 />
                 <DashboardLinkCard
