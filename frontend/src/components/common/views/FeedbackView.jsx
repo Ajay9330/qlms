@@ -1,9 +1,8 @@
-// src/components/CourseTopicEditor/views/FeedbackView.js
-
 import React, { useState, useEffect } from "react";
-import FeedbackList from "../../FeedbackList";
 import feedbackService from "../../../services/feedbackService";
 import { Plus } from "lucide-react";
+import FeedbackCard from "../editor/feedbackCard";
+import FeedbackForm from "../editor/feedbackForm";
 
 const FeedbackView = ({ courseId, topicId }) => {
   const [feedbacks, setFeedbacks] = useState([]);
@@ -12,17 +11,15 @@ const FeedbackView = ({ courseId, topicId }) => {
   const [showAddFeedback, setShowAddFeedback] = useState(false);
 
   // Form state for creating new feedback
-  const [newFeedback, setNewFeedback] = useState("");
-  const [newRating, setNewRating] = useState(5);
   const [feedbackError, setFeedbackError] = useState("");
   const [feedbackSuccess, setFeedbackSuccess] = useState("");
 
   const fetchFeedbacks = () => {
     if (!topicId) {
-        setFeedbacks([]);
-        setLoading(false);
-        return;
-    };
+      setFeedbacks([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     feedbackService
@@ -41,49 +38,75 @@ const FeedbackView = ({ courseId, topicId }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [topicId]);
 
-  const handleAddFeedback = async (e) => {
-    e.preventDefault();
+  const handleAddFeedback = async ({ feedback, rating }) => {
     setFeedbackError("");
     setFeedbackSuccess("");
-    if (!newFeedback.trim()) {
-      setFeedbackError("Feedback cannot be empty.");
-      return;
-    }
     try {
-      await feedbackService.createFeedback(topicId, { feedback: newFeedback, rating: newRating });
-      setNewFeedback("");
-      setNewRating(5);
+      await feedbackService.createFeedback(topicId, { feedback, rating });
       setShowAddFeedback(false);
       setFeedbackSuccess("Feedback submitted successfully!");
-      fetchFeedbacks(); // Refresh the list after creation
+      fetchFeedbacks();
     } catch (err) {
       setFeedbackError(err?.response?.data?.message || "Failed to add feedback.");
     }
   };
-  
+
+  // Placeholder for reply save (implement as needed)
+  const handleSaveReply = (id, replyText) => {
+    setFeedbacks((prev) =>
+      prev.map((fb) =>
+        fb.id === id
+          ? { ...fb, reply: replyText, reply_date: new Date().toISOString().split("T")[0] }
+          : fb
+      )
+    );
+  };
+
   if (loading) return <div className="p-4 text-center">Loading Feedback...</div>;
   if (error) return <div className="p-4 text-error text-center">{error}</div>;
 
   return (
     <div className="h-full">
-      <button className="btn btn-primary my-4" onClick={() => setShowAddFeedback((v) => !v)}>
+      <button
+        className="btn btn-primary my-4"
+        onClick={() => setShowAddFeedback((v) => !v)}
+      >
         <Plus className="w-4 h-4 mr-2" /> {showAddFeedback ? "Cancel" : "Add Feedback"}
       </button>
 
       {showAddFeedback && (
-        <form className="p-4 max-w-xl mx-auto flex flex-col gap-3 bg-base-200 rounded" onSubmit={handleAddFeedback}>
-            <textarea className="textarea textarea-bordered" placeholder="Write your feedback..." value={newFeedback} onChange={(e) => setNewFeedback(e.target.value)} required />
-            <label className="font-semibold">Rating: {newRating}</label>
-            <input type="range" min="1" max="5" value={newRating} onChange={(e) => setNewRating(Number(e.target.value))} className="range" />
-            <div className="flex gap-2"><button type="submit" className="btn btn-success">Submit</button></div>
-            {feedbackError && <p className="text-error">{feedbackError}</p>}
-        </form>
+        <FeedbackForm
+          onSubmit={handleAddFeedback}
+          loading={false}
+          error={feedbackError}
+          onCancel={() => setShowAddFeedback(false)}
+        />
       )}
 
-      {feedbackSuccess && !showAddFeedback && <p className="text-success p-4">{feedbackSuccess}</p>}
-      
-      {/* The component that renders the list of all feedbacks */}
-      <FeedbackList courseId={courseId} topicId={topicId} feedbacks={feedbacks} />
+      {feedbackSuccess && !showAddFeedback && (
+        <p className="text-success p-4">{feedbackSuccess}</p>
+      )}
+
+      <div className="mx-auto max-w-7xl p-6 bg-base-200 rounded-box shadow-xl">
+        <h2 className="text-4xl font-semibold mb-8 text-center text-primary flex items-center justify-center gap-3">
+          All Student Feedback
+        </h2>
+        {feedbacks.length === 0 ? (
+          <div className="alert alert-info shadow-lg">
+            <span>No feedback available yet.</span>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {feedbacks.map((fb) => (
+              <FeedbackCard
+                key={fb.id}
+                feedbackObj={fb}
+                onSaveReply={(replyText) => handleSaveReply(fb.id, replyText)}
+              />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

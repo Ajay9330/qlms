@@ -15,7 +15,7 @@ export const Model=({children,close})=>{
             <div className='fixed z-50 max-w-screen max-h-screen h-full w-full overflow-hidden
              bg-base-300 left-0 bg-opacity-75 top-0 flex flex-col items-center justify-center'  data-color-mode={theme ? 'dark' : 'light'}>
                 
-                <div style={{animation:'zoomout', animationDuration:'.3s'}} className='overflow-scroll md:max-h-[95%] overflow-hidden h-full w-full flex-1  md:max-w-[95%] text-white  '>
+                <div style={{animation:'zoomout', animationDuration:'.3s'}} className='overflow-scroll md:max-h-[95%]  h-full w-full flex-1  md:max-w-[95%] text-white  '>
                     <span onClickCapture={()=>{close(false); dispatch(closePopup())}} className='   float-right   '><button className="active:scale-80 btn font-black  transition-all material-symbols-outlined btn-circle">cancel</button></span>
                     {children}
                     {/* <MDEditor

@@ -55,6 +55,7 @@ const TopicDetail = () => {
 
   const handleOpenPopup = (tab) => {
     dispatch(openPopup({ courseId, topicId, tab }));
+    console.log(topicId)
   };
 
   if (loading)

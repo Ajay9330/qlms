@@ -38,6 +38,7 @@ const feedbackService = {
     const response = await apiClient.get("/feedback/all", { params });
     return response.data;
   },
+  
 };
 
 export default feedbackService;

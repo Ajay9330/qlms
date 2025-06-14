@@ -1,5 +1,3 @@
-// src/components/CourseTopicEditor/views/CodeView.js
-
 import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import CodeEditor from "../editor/CodeEditor";
@@ -40,11 +38,15 @@ const CodeView = ({ topicId }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [topicId, userId]);
 
+  // FIX: Inject topicId and userId for create
   const handleCreateCode = async (payload) => {
-    await codeService.createCode(payload);
+    await codeService.createCode({
+      ...payload,
+      topicId,
+      userId,
+    });
   };
 
-  // Simplified handler: it just passes the payload through.
   const handleUpdateCode = async (payload) => {
     await codeService.updateCode(payload);
   };
@@ -83,7 +85,6 @@ const CodeView = ({ topicId }) => {
           <CodeEditor
             key={codeObj.id}
             code={codeObj}
-            // Pass the single-argument update handler directly.
             onSave={handleUpdateCode}
             onSaveSuccess={handleSaveSuccess}
           />

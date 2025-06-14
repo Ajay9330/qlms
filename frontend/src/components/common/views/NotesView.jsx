@@ -32,7 +32,7 @@ const NotesView = ({ topicId }) => {
       })
       .finally(() => setLoading(false));
   };
-  
+
   // --- Effects ---
   useEffect(() => {
     setShowAddNote(false);
@@ -56,10 +56,13 @@ const NotesView = ({ topicId }) => {
   if (error) return <div className="p-4 text-error text-center">{error}</div>;
 
   return (
-    <div>
+    <div className="">
       {/* "Add New" Button and Form */}
       {!showAddNote && (
-        <button className="btn btn-primary my-4" onClick={() => setShowAddNote(true)}>
+        <button
+          className="btn btn-primary my-4"
+          onClick={() => setShowAddNote(true)}
+        >
           <Plus className="w-4 h-4 mr-2" /> Add New Note
         </button>
       )}
@@ -73,16 +76,32 @@ const NotesView = ({ topicId }) => {
             onSaveSuccess={handleSaveSuccess}
             onCancel={() => setShowAddNote(false)}
           />
+
+          <div className="my-4 flex items-center" aria-hidden="true">
+            <div className="flex-grow border-t border-gray-300" />
+            <span className="mx-2 text-gray-400">• • •</span>
+            <div className="flex-grow border-t border-gray-300" />
+          </div>
         </div>
       )}
 
-      {/* List of Existing Notes */}
-      <div className="flex flex-col gap-6">
-        {notes.map((noteObj) => (
-          <NoteEditor key={noteObj.id} note={noteObj} onSaveSuccess={handleSaveSuccess} />
+      <div className="flex flex-col gap-0">
+        {notes.map((noteObj, idx) => (
+          <React.Fragment key={noteObj.id}>
+            <div className="p-4 rounded-lg bg-base-100 shadow-sm">
+              <NoteEditor note={noteObj} onSaveSuccess={handleSaveSuccess} />
+            </div>
+            {idx < notes.length - 1 && (
+              <div className="my-4 flex items-center" aria-hidden="true">
+                <div className="flex-grow border-t border-gray-300" />
+                <span className="mx-2 text-gray-400">• • •</span>
+                <div className="flex-grow border-t border-gray-300" />
+              </div>
+            )}
+          </React.Fragment>
         ))}
       </div>
-      
+
       {/* Empty State */}
       {notes.length === 0 && !showAddNote && (
         <div className="p-4 text-center text-gray-500">

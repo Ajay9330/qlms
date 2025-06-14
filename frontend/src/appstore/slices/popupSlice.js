@@ -17,6 +17,7 @@ const popupSlice = createSlice({
       state.courseId = action.payload?.courseId ?? null;
       state.topicId = action.payload?.topicId ?? null;
       state.tab = action.payload?.tab ?? null;
+      console.log(action.payload)
     },
     closePopup: (state) => {
       state.isOpen = false;

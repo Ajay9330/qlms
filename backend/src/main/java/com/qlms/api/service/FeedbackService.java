@@ -112,21 +112,32 @@ public class FeedbackService {
         return new GetFeedbacksResponse(200, feedbacks, "Successfully retrieved...");
     }
 
-    public List<Feedback> getAllFeedbacksForCurrentUser(HttpServletRequest request) {
+    public List<Feedback> getAllFeedbacksForCurrentUser(HttpServletRequest request, Long topicId, Long courseId) {
         String accessToken = jwtUtil.getAccessTokenFromRequest(request);
         String email = jwtUtil.extractEmail(accessToken);
         User user = userRepo.findByEmail(email)
             .orElseThrow(() -> new RuntimeException("User not found"));
         String roleName = user.getRole().name(); 
     
+        List<Feedback> feedbacks;
+    
         if ("TEACHER".equalsIgnoreCase(roleName)) {
-            return feedbackRepo.findAllByTeacherId(user.getId());
+            feedbacks = feedbackRepo.findAllByTeacherId(user.getId());
         } else if ("STUDENT".equalsIgnoreCase(roleName)) {
-            return feedbackRepo.findAllByUser(user);
+            feedbacks = feedbackRepo.findAllByUser(user);
         } else {
             throw new RuntimeException("Unsupported role: " + roleName);
         }
-    }
     
+        // Filter by topicId if provided
+        if (topicId != null) {
+            feedbacks = feedbacks.stream()
+                .filter(fb -> fb.getTopic() != null && fb.getTopic().getId().equals(topicId))
+                .toList();
+        }
+    
+    
+        return feedbacks;
+    }    
     
 }

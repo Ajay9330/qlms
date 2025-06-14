@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.qlms.api.model.Feedback;
@@ -62,16 +63,18 @@ public class FeedbackController {
         return new ResponseEntity<GetFeedbacksResponse>(response, HttpStatus.OK);
     }
    
-    @GetMapping("/my")
-    public ResponseEntity<GetFeedbacksResponse> getFeedbacksForCurrentTeacher(HttpServletRequest request) {
-        List<Feedback> feedbacks = feedbackService.getAllFeedbacksForCurrentUser(request);
-        GetFeedbacksResponse response = new GetFeedbacksResponse(
-            HttpStatus.OK.value(),
-            feedbacks,
-            "Feedbacks fetched successfully"
-        );
-        return new ResponseEntity<>(response, HttpStatus.OK);
-    }
-
+@GetMapping("/my")
+public ResponseEntity<GetFeedbacksResponse> getFeedbacksForCurrentTeacher(
+        @RequestParam(required = false) Long topicId,
+        @RequestParam(required = false) Long courseId,
+        HttpServletRequest request) {
+    List<Feedback> feedbacks = feedbackService.getAllFeedbacksForCurrentUser(request, topicId, courseId);
+    GetFeedbacksResponse response = new GetFeedbacksResponse(
+        HttpStatus.OK.value(),
+        feedbacks,
+        "Feedbacks fetched successfully"
+    );
+    return new ResponseEntity<>(response, HttpStatus.OK);
+}
 
 }
