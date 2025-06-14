@@ -1,6 +1,6 @@
 package com.qlms.api.service;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +13,7 @@ import com.qlms.api.model.User;
 import com.qlms.api.payload.FeedbackCreatePayload;
 import com.qlms.api.payload.FeedbackReplyPayload;
 import com.qlms.api.repository.FeedbackRepository;
+import com.qlms.api.repository.UserRepository;
 import com.qlms.api.response.CreateFeedbackResponse;
 import com.qlms.api.response.GetFeedbacksResponse;
 import com.qlms.api.utils.JwtUtil;
@@ -26,38 +27,42 @@ public class FeedbackService {
     private FeedbackRepository feedbackRepo;
 
     @Autowired
+    private UserRepository userRepo;
+
+    @Autowired
     private JwtUtil jwtUtil;
 
     @Autowired
     private TopicService topicService;
 
     public CreateFeedbackResponse createFeedback(Long topicId, FeedbackCreatePayload payload, HttpServletRequest request) {
-
         Topic topic = topicService.getTopic(topicId);
         User user = jwtUtil.getUserFromRequest(request);
 
         Feedback newFeedback = new Feedback();
+        newFeedback.setFeedback(payload.getFeedback());
         newFeedback.setRating(payload.getRating());
-        newFeedback.setFeedbackDate(new Date());
         newFeedback.setTopic(topic);
         newFeedback.setUser(user);
         newFeedback.setReply("");
+        // createdAt will be set automatically by @CreationTimestamp
+
+        feedbackRepo.save(newFeedback);
 
         return new CreateFeedbackResponse(201, newFeedback, "Feedback added successfully...");
     }
 
     public CreateFeedbackResponse updateFeedback(String feedbackId, FeedbackCreatePayload payload, HttpServletRequest request) {
-
         Feedback existingFeedback = this.getFeedback(feedbackId);
-        
-        if(!existingFeedback.getReply().toString().equals("")) {
-            return new CreateFeedbackResponse(400, null, "you cannot edit replied feedback...");
+
+        if (existingFeedback.getReply() != null && !existingFeedback.getReply().isEmpty()) {
+            return new CreateFeedbackResponse(400, null, "You cannot edit replied feedback...");
         }
 
         User user = jwtUtil.getUserFromRequest(request);
 
-        if(existingFeedback.getUser().getId() != user.getId()) {
-            return new CreateFeedbackResponse(403, null,"Not a valid user to edit feedback...");
+        if (!existingFeedback.getUser().getId().equals(user.getId())) {
+            return new CreateFeedbackResponse(403, null, "Not a valid user to edit feedback...");
         }
 
         existingFeedback.setFeedback(payload.getFeedback());
@@ -65,18 +70,16 @@ public class FeedbackService {
 
         feedbackRepo.save(existingFeedback);
 
-        return new CreateFeedbackResponse(200, existingFeedback,"New feedback Added successfully");
+        return new CreateFeedbackResponse(200, existingFeedback, "Feedback updated successfully");
     }
 
     public Feedback getFeedback(String feedbackId) {
-        return feedbackRepo.findById(feedbackId).orElseThrow(
-                        () -> new RuntimeException("Feedback doesn't exist.."));
+        return feedbackRepo.findById(feedbackId)
+                .orElseThrow(() -> new RuntimeException("Feedback doesn't exist.."));
     }
 
     public CreateFeedbackResponse getFeedbackOfUser(Long topicId, HttpServletRequest request) {
-
         User user = jwtUtil.getUserFromRequest(request);
-
         Topic topic = topicService.getTopic(topicId);
 
         Feedback feedback = feedbackRepo.findByUserAndTopic(user, topic);
@@ -84,30 +87,46 @@ public class FeedbackService {
         return new CreateFeedbackResponse(200, feedback, "Retrieved successfully...");
     }
 
-
     public CreateFeedbackResponse replyToFeedback(String feedbackId, FeedbackReplyPayload payload) {
-
         Feedback existingFeedback = this.getFeedback(feedbackId);
         Topic topic = existingFeedback.getTopic();
         Course course = topic.getCourse();
         User teacher  = course.getTeacher();
 
-        if(teacher.getId() != payload.getTeacherId()) {
+        if (!teacher.getId().equals(payload.getTeacherId())) {
             return new CreateFeedbackResponse(403, null, "Not valid user to reply...");
         }
 
         existingFeedback.setReply(payload.getReply());
+        existingFeedback.setRepliedAt(LocalDateTime.now());
         feedbackRepo.save(existingFeedback);
 
         return new CreateFeedbackResponse(200, existingFeedback, "Replied successfully...");
     }
 
-    public GetFeedbacksResponse getAllFeedbacksForTeacher(Long topicId, HttpServletRequest request) {
 
+    public GetFeedbacksResponse getAllFeedbacksForTeacher(Long topicId, HttpServletRequest request) {
         User user = jwtUtil.getUserFromRequest(request);
         List<Feedback> feedbacks = feedbackRepo.findAllByUser(user);
 
-        return new GetFeedbacksResponse(200, feedbacks, "Successfully retrived...");
+        return new GetFeedbacksResponse(200, feedbacks, "Successfully retrieved...");
     }
 
+    public List<Feedback> getAllFeedbacksForCurrentUser(HttpServletRequest request) {
+        String accessToken = jwtUtil.getAccessTokenFromRequest(request);
+        String email = jwtUtil.extractEmail(accessToken);
+        User user = userRepo.findByEmail(email)
+            .orElseThrow(() -> new RuntimeException("User not found"));
+        String roleName = user.getRole().name(); 
+    
+        if ("TEACHER".equalsIgnoreCase(roleName)) {
+            return feedbackRepo.findAllByTeacherId(user.getId());
+        } else if ("STUDENT".equalsIgnoreCase(roleName)) {
+            return feedbackRepo.findAllByUser(user);
+        } else {
+            throw new RuntimeException("Unsupported role: " + roleName);
+        }
+    }
+    
+    
 }

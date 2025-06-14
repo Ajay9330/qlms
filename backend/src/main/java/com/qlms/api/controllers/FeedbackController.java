@@ -1,5 +1,7 @@
 package com.qlms.api.controllers;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.qlms.api.model.Feedback;
 import com.qlms.api.payload.FeedbackCreatePayload;
 import com.qlms.api.payload.FeedbackReplyPayload;
 import com.qlms.api.response.CreateFeedbackResponse;
@@ -58,4 +61,17 @@ public class FeedbackController {
         var response = feedbackService.getAllFeedbacksForTeacher(topicId, request);
         return new ResponseEntity<GetFeedbacksResponse>(response, HttpStatus.OK);
     }
+   
+    @GetMapping("/my")
+    public ResponseEntity<GetFeedbacksResponse> getFeedbacksForCurrentTeacher(HttpServletRequest request) {
+        List<Feedback> feedbacks = feedbackService.getAllFeedbacksForCurrentUser(request);
+        GetFeedbacksResponse response = new GetFeedbacksResponse(
+            HttpStatus.OK.value(),
+            feedbacks,
+            "Feedbacks fetched successfully"
+        );
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+
 }

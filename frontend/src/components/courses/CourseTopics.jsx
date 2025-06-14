@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import topicService from "../../services/topicService";
 import TopicForm from "./TopicForm";
+import { useSelector } from "react-redux";
+import { selectUserRole } from "../../appstore/slices/authSlice";
 
 const CourseTopics = () => {
   const { courseId } = useParams();
@@ -9,7 +11,7 @@ const CourseTopics = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showForm, setShowForm] = useState(false);
-
+  const role = useSelector(selectUserRole);
   // ──────────────────────────────────────────────────────────
   // Helpers
   // ──────────────────────────────────────────────────────────
@@ -61,9 +63,12 @@ const CourseTopics = () => {
           Topics for Course&nbsp;
          
         </h2>
-        <button onClick={() => setShowForm(true)} className="btn btn-primary btn-sm">
-          + Create Topic
-        </button>
+        {role=="admin" &&
+        <button  onClick={() => setShowForm(true)} className="btn btn-primary btn-sm">
+        + Create Topic
+      </button>
+        }
+
       </div>
 
       {/* states */}

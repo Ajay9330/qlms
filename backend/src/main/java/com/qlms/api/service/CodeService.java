@@ -91,7 +91,7 @@ public class CodeService {
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User doesn't exist"));
 
-        Code existingCode = codeRepo.findById(payload.getCodeId())
+        Code existingCode = codeRepo.findById(payload.getId())
                 .orElseThrow(() -> new RuntimeException("Invalid Code"));
 
         if (existingCode.getUser().getId() != user.getId()) {

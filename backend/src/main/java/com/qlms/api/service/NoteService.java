@@ -101,7 +101,7 @@ public class NoteService {
             () -> new RuntimeException("User doesn't exist")
         );
         
-        Note existingNote = noteRepo.findById(payload.getNoteId()).orElseThrow(
+        Note existingNote = noteRepo.findById(payload.getId()).orElseThrow(
             () -> new RuntimeException("Invalid Note")
         );
 
