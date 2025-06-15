@@ -64,7 +64,7 @@ export const SideBar = () => {
                 </NavLink>
                 <NavLink className={getNavLinkClasses(isopen)} to="progress-dashboard">
                   <span className=" font-bold material-symbols-outlined">
-                    monitering
+                    monitoring
                   </span>
                   <span className={classNames({ "md:hidden": !isopen })}>Analytics</span>
                 </NavLink>

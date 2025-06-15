@@ -13,11 +13,12 @@ import {
   Line,
   PieChart,
   Pie,
-  LabelList,
 } from 'recharts';
 
+// Chart colors
 const COLORS = ['#3abff8', '#00b981', '#f472b6', '#fbbf24', '#818cf8', '#fb7185'];
 
+// Custom Tooltip
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     return (
@@ -30,7 +31,43 @@ const CustomTooltip = ({ active, payload, label }) => {
   return null;
 };
 
+// Custom tick for XAxis to prevent overlap
+const CustomXAxisTick = ({ x, y, payload }) => {
+  const text = payload.value.length > 14 ? payload.value.slice(0, 14) + '…' : payload.value;
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text
+        x={0}
+        y={0}
+        dy={16}
+        textAnchor="end"
+        fill="#666"
+        fontSize={12}
+        transform="rotate(-45)"
+      >
+        {text}
+      </text>
+    </g>
+  );
+};
+
+// Custom label for PieChart to show all, including 0%
+const renderCustomPieLabel = ({ name, percent, value }) =>
+  `${name} (${value === 0.01 ? 0 : value}%)`;
+
+// For PieChart only: replace 0% with 0.01 to force a tiny slice
+function getPieData(data) {
+  return data.map(d =>
+    d.completionPercentage === 0
+      ? { ...d, completionPercentage: 0.01 }
+      : d
+  );
+}
+
 const StudentProgressCharts = ({ data }) => {
+  // Prepare pie data
+  const pieData = getPieData(data);
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 ">
       {/* 1. Vertical Bar Chart */}
@@ -39,22 +76,21 @@ const StudentProgressCharts = ({ data }) => {
         <ResponsiveContainer width="100%" height={300}>
           <BarChart
             data={data}
-            margin={{ top: 5, right: 30, left: 20, bottom: 45 }}
+            margin={{ top: 5, right: 30, left: 20, bottom: 80 }}
           >
             <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.5} />
             <XAxis
               dataKey="courseTitle"
               type="category"
-              angle={-45}
-              textAnchor="end"
               interval={0}
-              height={70}
+              height={80}
+              tick={<CustomXAxisTick />}
             />
             <YAxis
               type="number"
               domain={[0, 100]}
               unit="%"
-              tickFormatter={value => `${value}%`}
+              tickFormatter={value => `${value}`}
             />
             <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(0, 185, 128, 0.1)' }} />
             <Legend verticalAlign="top" />
@@ -76,20 +112,19 @@ const StudentProgressCharts = ({ data }) => {
         <ResponsiveContainer width="100%" height={300}>
           <LineChart
             data={data}
-            margin={{ top: 5, right: 30, left: 20, bottom: 45 }}
+            margin={{ top: 5, right: 30, left: 20, bottom: 80 }}
           >
             <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.5} />
             <XAxis
               dataKey="courseTitle"
-              angle={-45}
-              textAnchor="end"
               interval={0}
-              height={70}
+              height={80}
+              tick={<CustomXAxisTick />}
             />
             <YAxis
               domain={[0, 100]}
               unit="%"
-              tickFormatter={value => `${value}%`}
+              tickFormatter={value => `${value}`}
             />
             <Tooltip content={<CustomTooltip />} />
             <Legend verticalAlign="top" />
@@ -106,21 +141,21 @@ const StudentProgressCharts = ({ data }) => {
             <Tooltip content={<CustomTooltip />} />
             <Legend verticalAlign="bottom" />
             <Pie
-              data={data}
+              data={pieData}
               dataKey="completionPercentage"
               nameKey="courseTitle"
               cx="50%"
               cy="50%"
               outerRadius={90}
-              label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}
+              label={renderCustomPieLabel}
+              labelLine={true}
             >
-              {data.map((entry, index) => (
+              {pieData.map((entry, index) => (
                 <Cell
                   key={`cell-pie-${index}`}
                   fill={COLORS[index % COLORS.length]}
                 />
               ))}
-              {/* <LabelList dataKey="courseTitle" position="outside" /> */}
             </Pie>
           </PieChart>
         </ResponsiveContainer>
