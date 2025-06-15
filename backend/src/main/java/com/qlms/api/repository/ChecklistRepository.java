@@ -14,5 +14,6 @@ public interface ChecklistRepository extends JpaRepository<Checklist, ChecklistI
 
     Checklist findByUserAndTopic(User user, Topic topic);
     List<Checklist> findAllByCourseAndUser(Course course, User user);
+    int countByUserAndCourse(User user, Course course);
     
 }

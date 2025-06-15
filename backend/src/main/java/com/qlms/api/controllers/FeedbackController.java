@@ -1,5 +1,7 @@
 package com.qlms.api.controllers;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -10,8 +12,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.qlms.api.model.Feedback;
 import com.qlms.api.payload.FeedbackCreatePayload;
 import com.qlms.api.payload.FeedbackReplyPayload;
 import com.qlms.api.response.CreateFeedbackResponse;
@@ -27,6 +31,7 @@ public class FeedbackController {
     @Autowired
     private FeedbackService feedbackService;
 
+    @PreAuthorize("hasRole('STUDENT')")
     @PostMapping("/create/{topicId}")
     public ResponseEntity<CreateFeedbackResponse> addFeedback(@PathVariable Long topicId, @RequestBody FeedbackCreatePayload payload, HttpServletRequest request) {
         var response = feedbackService.createFeedback(topicId, payload, request);
@@ -41,16 +46,20 @@ public class FeedbackController {
     
     @GetMapping("/{topicId}")
     @PreAuthorize("hasRole('STUDENT')")
-    public ResponseEntity<CreateFeedbackResponse> getFeedbackForUser(@PathVariable Long topicId, HttpServletRequest request) {
+    public ResponseEntity<CreateFeedbackResponse> getFeedbackForStudent(@PathVariable Long topicId, HttpServletRequest request) {
         var response = feedbackService.getFeedbackOfUser(topicId, request);
         return new ResponseEntity<CreateFeedbackResponse>(response, HttpStatus.OK);
     }
 
     @PutMapping("/reply/{id}")
-    public ResponseEntity<CreateFeedbackResponse> replyToFeedback(@PathVariable String id, FeedbackReplyPayload payload) {
-        var response = feedbackService.replyToFeedback(id, payload);
-        return new ResponseEntity<CreateFeedbackResponse>(response, HttpStatus.OK);
+    public ResponseEntity<CreateFeedbackResponse> replyToFeedback(
+            @PathVariable String id,
+            @RequestBody FeedbackReplyPayload payload,
+            HttpServletRequest request) {
+        var response = feedbackService.replyToFeedback(id, payload, request);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
+    
 
     @GetMapping("/all/{topicId}")
     @PreAuthorize("hasRole('TEACHER')")
@@ -58,4 +67,19 @@ public class FeedbackController {
         var response = feedbackService.getAllFeedbacksForTeacher(topicId, request);
         return new ResponseEntity<GetFeedbacksResponse>(response, HttpStatus.OK);
     }
+   
+@GetMapping("/my")
+public ResponseEntity<GetFeedbacksResponse> getFeedbacksForCurrentUser(
+        @RequestParam(required = false) Long topicId,
+        @RequestParam(required = false) String courseId,
+        HttpServletRequest request) {
+    List<Feedback> feedbacks = feedbackService.getAllFeedbacksForCurrentUser(request, topicId, courseId);
+    GetFeedbacksResponse response = new GetFeedbacksResponse(
+        HttpStatus.OK.value(),
+        feedbacks,
+        "Feedbacks fetched successfully"
+    );
+    return new ResponseEntity<>(response, HttpStatus.OK);
+}
+
 }

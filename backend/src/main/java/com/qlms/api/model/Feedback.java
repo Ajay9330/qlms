@@ -1,17 +1,8 @@
 package com.qlms.api.model;
 
-import java.util.Date;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
+import java.time.LocalDateTime;
+import org.hibernate.annotations.CreationTimestamp;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -21,7 +12,6 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-
 public class Feedback {
 
     @Id
@@ -34,11 +24,12 @@ public class Feedback {
     @Column(columnDefinition = "TEXT")
     private String reply;
 
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date feedbackDate;
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
 
-    @Temporal(TemporalType.DATE)
-    private Date replyDate;
+    @Column(name = "replied_at")
+    private LocalDateTime repliedAt;
 
     private int rating;
 

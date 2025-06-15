@@ -43,9 +43,11 @@ const CourseTopicsSidebar = ({ courseId: propCourseId }) => {
   if (topics.length === 0) return <p className="p-2 text-gray-500">No topics found for this course.</p>;
 
   return (
-    <nav className="h-full overflow-y-auto bg-base-200">
+    <nav className="h-full overflow-y-auto bg-base-200 mt-20">
+
       {isSidebarOpen && (
-        <h3 className="font-semibold mb-2 px-3 pt-3">Topics</h3>
+        <h3 className="font-semibold mb-2 px-3 pt-3">  <div className="divider">Topics</div>
+</h3>
       )}
     {isSidebarOpen ? (
       // Sidebar Open: Show topic names

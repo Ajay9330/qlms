@@ -1,152 +1,118 @@
-import React, { useState } from "react";
-import feedbackDataRaw from "../data/dummyFeedbackData.json";
-import {
-  MessageSquare,
-  CalendarDays,
-  Tag,
-  Reply,
-  Edit,
-  PlusCircle,
-} from "lucide-react";
+import React, { useState, useEffect } from "react";
+import feedbackService from "../services/feedbackService";
+import { MessageSquare, AlertCircle } from "lucide-react";
+import FeedbackCard from "./common/editor/feedbackCard";
 
-const ratingLabels = {
-  1: { text: "Little Good", color: "bg-red-100 text-red-700" },
-  2: { text: "Somewhat Good", color: "bg-orange-100 text-orange-700" },
-  3: { text: "Good", color: "bg-yellow-100 text-yellow-800" },
-  4: { text: "Very Good", color: "bg-green-100 text-green-700" },
-  5: { text: "Excellent", color: "bg-blue-100 text-blue-700" },
-};
+// Utility for formatting date
+function formatDate(dateStr) {
+  if (!dateStr) return "N/A";
+  const date = new Date(dateStr);
+  if (isNaN(date)) return "N/A";
+  return date.toLocaleDateString();
+}
 
 const FeedbackList = () => {
-  const [feedbackData, setFeedbackData] = useState(feedbackDataRaw);
+  const [feedbackData, setFeedbackData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [editingId, setEditingId] = useState(null);
-  const [replyInput, setReplyInput] = useState("");
 
-  const handleReplySubmit = (id) => {
-    const updatedData = feedbackData.map((item) =>
-      item.id === id
-        ? {
-            ...item,
-            reply: replyInput.trim(),
-            reply_date: new Date().toISOString().split("T")[0],
-          }
-        : item
-    );
-    setFeedbackData(updatedData);
-    setEditingId(null);
-    setReplyInput("");
+  // Fetch all feedbacks for the current user (teacher)
+  const fetchFeedbacks = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await feedbackService.getFeedbacksForCurrentUser();
+      setFeedbackData(res.feedbacks || []);
+    } catch (err) {
+      setFeedbackData([]);
+      setError("Failed to load feedback. Please try again.");
+    }
+    setLoading(false);
   };
 
-  return (
-    <div className="mx-auto max-w-7xl p-6 bg-base-200 rounded-box shadow-xl">
-      <h2 className="text-4xl font-semibold mb-8 text-center text-primary flex items-center justify-center gap-3">
-        <MessageSquare size={30} />
-        All Student Feedback
-      </h2>
+  useEffect(() => {
+    fetchFeedbacks();
+  }, []);
 
-      {feedbackData.length === 0 ? (
+  // Save reply handler
+  const handleSaveReply = async (feedbackId, replyText) => {
+    try {
+      await feedbackService.replyToFeedback(feedbackId, { reply: replyText });
+      setEditingId(null);
+      fetchFeedbacks();
+    } catch (err) {
+      setError("Failed to submit reply. Please try again.");
+    }
+  };
+
+  // Handlers for edit/cancel
+  const handleEdit = (id) => setEditingId(id);
+  const handleCancel = () => setEditingId(null);
+
+  // Early return for loading
+  if (loading) {
+    return (
+      <div className="mx-auto min-h-[50vh]  p-6 rounded-box flex  items-center justify-center">
+        <span className="loading loading-dots loading-xl"></span>
+      </div>
+    );
+  }
+
+  // Early return for error
+  if (error) {
+    return (
+      <div className="mx-auto p-6 rounded-box flex flex-col items-center">
+        <h2 className="text-4xl font-semibold mb-8 text-center text-primary flex items-center justify-center gap-3">
+          <MessageSquare size={30} />
+          All Student Feedback
+        </h2>
+        <div className="alert alert-error shadow-lg flex items-center gap-2">
+          <AlertCircle className="w-5 h-5" />
+          <span>{error}</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Early return for empty state
+  if (feedbackData.length === 0) {
+    return (
+      <div className="mx-auto p-6 rounded-box flex flex-col items-center">
+        <h2 className="text-4xl font-semibold mb-8 text-center text-primary flex items-center justify-center gap-3">
+          <MessageSquare size={30} />
+          All Student Feedback
+        </h2>
         <div className="alert alert-info shadow-lg">
           <span>No feedback available yet.</span>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {feedbackData.map((item) => {
-            const label = ratingLabels[item.rating];
+      </div>
+    );
+  }
 
-            return (
-              <div
-                key={item.id}
-                className="card bg-base-100 shadow-md border border-base-300 rounded-2xl hover:shadow-xl hover:shadow-primary/40 transition-shadow duration-300 p-4 flex flex-col justify-between"
-              >
-                <div className="card-body">
-                  <h3 className="card-title text-secondary">Anonymous</h3>
-                  <p className="text-base-content mb-3 leading-relaxed">
-                    {item.feedback}
-                  </p>
-
-                  <div className="text-sm text-gray-500 space-y-1 mb-2">
-                    <p className="flex items-center gap-1">
-                      <CalendarDays size={16} />
-                      <span>Feedback Date: {item.feedback_date}</span>
-                    </p>
-                    <p className="flex items-center gap-1">
-                      <Tag size={16} />
-                      <span>Topic: {item.topic}</span>
-                    </p>
-                  </div>
-
-                  <div className="mt-2">
-                    <span
-                      className={`inline-block px-3 py-1 text-xs font-semibold rounded-full ${label.color}`}
-                    >
-                      Rating: {item.rating} – {label.text}
-                    </span>
-                  </div>
-
-                  <div className="mt-4">
-                    {editingId === item.id ? (
-                      <div>
-                        <textarea
-                          className="textarea textarea-bordered w-full mb-3"
-                          value={replyInput}
-                          onChange={(e) => setReplyInput(e.target.value)}
-                          placeholder="Write a reply..."
-                        ></textarea>
-                        <div className="flex gap-2">
-                          <button
-                            className="btn btn-sm btn-success flex items-center gap-1"
-                            onClick={() => handleReplySubmit(item.id)}
-                          >
-                            <Reply size={16} />
-                            Save Reply
-                          </button>
-                          <button
-                            className="btn btn-sm btn-outline"
-                            onClick={() => {
-                              setEditingId(null);
-                              setReplyInput("");
-                            }}
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      </div>
-                    ) : item.reply ? (
-                      <div>
-                        <p className="text-green-700 mt-2">
-                          <strong>Reply:</strong> {item.reply}
-                        </p>
-                        <p className="text-xs text-gray-400 mb-2 flex items-center gap-1">
-                          <CalendarDays size={14} />
-                          Replied on: {item.reply_date}
-                        </p>
-                        <button
-                          className="btn btn-sm btn-outline btn-primary flex items-center gap-1"
-                          onClick={() => {
-                            setEditingId(item.id);
-                            setReplyInput(item.reply);
-                          }}
-                        >
-                          <Edit size={16} />
-                          Edit Reply
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        className="btn btn-sm btn-primary flex items-center gap-1 mt-2"
-                        onClick={() => setEditingId(item.id)}
-                      >
-                        <PlusCircle size={16} />
-                        Add Reply
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+  // Main content
+  return (
+    <div className="mx-auto p-6 rounded-box">
+      <h2 className="text-4xl font-semibold mb-8 flex items-center  gap-3">
+        <MessageSquare size={30} />
+        All Student Feedback
+      </h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {feedbackData.map((item) => (
+          <FeedbackCard
+            key={item.id}
+            feedbackObj={{
+              ...item,
+              feedback_date: formatDate(item.createdAt),
+              reply_date: formatDate(item.repliedAt),
+            }}
+            isEditing={editingId === item.id}
+            onEdit={() => handleEdit(item.id)}
+            onCancel={handleCancel}
+            onSaveReply={(replyText) => handleSaveReply(item.id, replyText)}
+          />
+        ))}
+      </div>
     </div>
   );
 };

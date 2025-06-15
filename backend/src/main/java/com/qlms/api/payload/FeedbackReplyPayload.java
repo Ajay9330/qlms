@@ -11,6 +11,4 @@ import lombok.NoArgsConstructor;
 public class FeedbackReplyPayload {
     
     private String reply;
-
-    private Long teacherId;
 }

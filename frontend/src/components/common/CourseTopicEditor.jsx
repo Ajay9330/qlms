@@ -1,164 +1,173 @@
-import React, { useState, useEffect } from "react";
-import MDEditor from "@uiw/react-md-editor";
-import { useSelector } from "react-redux";
-import FeedbackList from "../FeedbackList";
-import CodeEditor from "./editor/CodeEditor";
-import { selectUserId } from "../../appstore/slices/authSlice";
-
+import React, { useEffect, useState } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import {
+  selectPopupCourseId,
+  selectPopupTopicId,
+  selectPopupTab,
+  setCourseId,
+  setTopicId,
+  setTab,
+} from "../../appstore/slices/popupSlice";
+import courseService from "../../services/courseService";
+import topicService from "../../services/topicService";
 import { Code, FileText, MessageSquare } from "lucide-react";
 
-const dummyCourses = [
-  { id: "course1", name: "React Basics" },
-  { id: "course2", name: "Advanced JavaScript" },
-];
-
-const dummyTopics = {
-  course1: [
-    { id: "topic1", name: "Introduction" },
-    { id: "topic2", name: "Hooks" },
-  ],
-  course2: [
-    { id: "topic3", name: "Closures" },
-    { id: "topic4", name: "Async/Await" },
-  ],
-};
+import CodeView from "./views/CodeView";
+import NotesView from "./views/NotesView";
+import FeedbackView from "./views/FeedbackView";
 
 const CourseTopicEditor = () => {
-  const [courses, setCourses] = useState(dummyCourses);
-  const [topics, setTopics] = useState([]);
-  const [selectedCourse, setSelectedCourse] = useState("");
-  const [selectedTopic, setSelectedTopic] = useState("");
-  const [activeTab, setActiveTab] = useState("code");
-  const [code, setCode] = useState("// Start coding...");
-  const [notes, setNotes] = useState("# Write your notes here...");
+  const dispatch = useDispatch();
 
-  const initialTitle = `${
-    selectedCourse
-      ? courses.find((c) => c.id === selectedCourse)?.name || ""
-      : ""
-  }${
-    selectedTopic
-      ? " - " + (topics.find((t) => t.id === selectedTopic)?.name || "")
-      : ""
-  }`;
-  const userId = useSelector(selectUserId);
+  const courseId = useSelector(selectPopupCourseId);
+  const topicId = useSelector(selectPopupTopicId);
+  const activeTab = useSelector(selectPopupTab);
+
+  const [courses, setCourses] = useState([]);
+  const [topics, setTopics] = useState([]);
+  const [loadingCourses, setLoadingCourses] = useState(false);
+  const [loadingTopics, setLoadingTopics] = useState(false);
+  const [isInitializing, setIsInitializing] = useState(true);
 
   useEffect(() => {
-    if (selectedCourse) {
-      setTopics(dummyTopics[selectedCourse] || []);
-      setSelectedTopic("");
-    } else {
+    const initializeFromTopic = async () => {
+      if (topicId && !courseId) {
+        try {
+          const topicDetails = await topicService.getTopicById(topicId);
+          if (topicDetails && topicDetails.courseId) {
+            dispatch(setCourseId(topicDetails.courseId));
+          } else {
+            dispatch(setTopicId(""));
+          }
+        } catch (error) {
+          console.error("Failed to initialize from topic:", error);
+          dispatch(setTopicId(""));
+        }
+      } else {
+        setIsInitializing(false);
+      }
+    };
+    initializeFromTopic();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    setLoadingCourses(true);
+    courseService.getAllCourses()
+      .then((data) => setCourses(data || []))
+      .catch(() => setCourses([]))
+      .finally(() => setLoadingCourses(false));
+  }, []);
+
+  useEffect(() => {
+    if (!courseId) {
       setTopics([]);
-      setSelectedTopic("");
+      return;
     }
-  }, [selectedCourse]);
+
+    setLoadingTopics(true);
+    topicService.getTopicsByCourseId(courseId)
+      .then((data) => {
+        const loadedTopics = Array.isArray(data) ? data : data.topics || [];
+        setTopics(loadedTopics);
+      })
+      .catch(() => setTopics([]))
+      .finally(() => {
+        setLoadingTopics(false);
+        setIsInitializing(false);
+      });
+  }, [courseId, dispatch]);
+
+  const handleCourseChange = (e) => {
+    const newCourseId = e.target.value;
+    dispatch(setCourseId(newCourseId));
+    dispatch(setTopicId(""));
+  };
+
+  const handleTopicChange = (e) => {
+    dispatch(setTopicId(e.target.value));
+  };
+
+  const handleTabChange = (tab) => {
+    dispatch(setTab(tab));
+  };
+
+  const title = `${
+    courseId ? courses.find((c) => c.id === courseId)?.title || "" : ""
+  }${
+    topicId ? " - " + (topics.find((t) => t.id === topicId)?.name || "") : ""
+  }`;
+
+  if (isInitializing && topicId) {
+    return (
+      <div className="flex items-center justify-center h-full text-lg text-gray-500">
+        Loading topic details...
+      </div>
+    );
+  }
 
   return (
-    <div className="text-primary flex flex-col h-[95%] mx-auto p-2 bg-base-100 rounded-lg shadow-lg  ">
-      <div className="flex flex-col sm:flex-row gap-4 mb-6 ">
+    <div className="text-base-content flex flex-col h-[95%] mx-auto p-4 bg-base-100 rounded-lg shadow-lg">
+      <div className="flex flex-col sm:flex-row gap-4 mb-6">
         <select
           className="select select-bordered select-primary w-full sm:w-1/2"
-          value={selectedCourse}
-          onChange={(e) => setSelectedCourse(e.target.value)}
+          value={courseId || ""}
+          onChange={handleCourseChange}
+          disabled={loadingCourses}
         >
-          <option value="" disabled>
-            Select Course
-          </option>
-          {courses.map((course) => (
-            <option key={course.id} value={course.id}>
-              {course.name}
-            </option>
-          ))}
+          <option value="" disabled>{loadingCourses ? "Loading..." : "Select Course"}</option>
+          {courses.map((course) => <option key={course.id} value={course.id}>{course.title || course.name}</option>)}
         </select>
-
         <select
-          className=" select select-bordered select-secondary w-full sm:w-1/2"
-          value={selectedTopic}
-          onChange={(e) => setSelectedTopic(e.target.value)}
-          disabled={!selectedCourse}
+          className="select select-bordered select-secondary w-full sm:w-1/2"
+          value={topicId || ""}
+          onChange={handleTopicChange}
+          disabled={!courseId || loadingTopics}
         >
           <option value="" disabled>
-            {selectedCourse ? "Select Topic" : "Select Course First"}
+            {courseId ? (loadingTopics ? "Loading..." : "Select Topic") : "Select a Course First"}
           </option>
-          {topics.map((topic) => (
-            <option key={topic.id} value={topic.id}>
-              {topic.name}
-            </option>
-          ))}
+          {topics.map((topic) => <option key={topic.id} value={topic.id}>{topic?.name}</option>)}
         </select>
       </div>
 
       <div className="flex items-center justify-between mb-4 px-2">
-        <ul className="menu menu-horizontal bg-base-200 rounded-box shadow-md ">
+        <ul className="menu menu-horizontal bg-base-200 rounded-box shadow-md">
           <li>
-            <a
-              className={`flex items-center gap-2 ${
-                activeTab === "code"
-                  ? "menu-active  text-primary-content":""
-              }`}
-              onClick={() => setActiveTab("code")}
-              role="tab"
-              aria-selected={activeTab === "code"}
-            >
-              <Code className="w-5 h-5" />
-              Code Editor
-            </a>
+            <button className={`flex items-center gap-2 ${activeTab === "code" ? "menu-active text-primary-content" : ""}`} onClick={() => handleTabChange("code")}>
+              <Code className="w-5 h-5" /> Code
+            </button>
           </li>
           <li>
-            <a
-              className={`flex items-center gap-2 ${
-                activeTab === "notes"
-                  ? "menu-active"
-                  : ""
-              }`}
-              onClick={() => setActiveTab("notes")}
-              role="tab"
-              aria-selected={activeTab === "notes"}
-            >
-              <FileText className="w-5 h-5" />
-              Notes
-            </a>
+            <button className={`flex items-center gap-2 ${activeTab === "note" ? "menu-active text-primary-content" : ""}`} onClick={() => handleTabChange("note")}>
+              <FileText className="w-5 h-5" /> Notes
+            </button>
           </li>
           <li>
-            <a
-              className={`flex items-center gap-2 ${
-                activeTab === "feedback"
-                  ? "menu-active "
-                  : ""
-              }`}
-              onClick={() => setActiveTab("feedback")}
-              role="tab"
-              aria-selected={activeTab === "feedback"}
-            >
-              <MessageSquare className="w-5 h-5" />
-              Feedback
-            </a>
+            <button className={`flex items-center gap-2 ${activeTab === "feedback" ? "menu-active text-primary-content" : ""}`} onClick={() => handleTabChange("feedback")}>
+              <MessageSquare className="w-5 h-5" /> Feedback
+            </button>
           </li>
         </ul>
-        <h1 className="text-xl font-semibold text-right  max-w-[28%] truncate ml-4">
-          {initialTitle || "Select course and topic"}
+        <h1 className="text-xl font-semibold text-right max-w-[40%] truncate ml-4" title={title}>
+          {title || "Select Course & Topic"}
         </h1>
       </div>
 
-      <div className=" overflow-auto flex-1">
-        {activeTab === "code" && (
-          <CodeEditor
-            initialLanguage="javascript"
-            initialCode={code}
-            onSaveSuccess={() => alert("Code saved!")}
-          />
-        )}
-
-        {activeTab === "notes" && (
-          <div className="border rounded-md p-2 h-full bg-base-100">
-            <MDEditor className="!h-full" value={notes} onChange={setNotes}  />
+      <div className="overflow-auto flex-1 p-2 border-t border-base-300">
+        {!topicId ? (
+          <div className="flex items-center justify-center h-full text-center text-gray-500">
+            <div>
+              <p className="text-lg font-semibold">No Topic Selected</p>
+              <p className="mt-2">Please select a course and a topic to view its content.</p>
+            </div>
           </div>
-        )}
-
-        {activeTab === "feedback" && (
-          <div className="h-full">
-            <FeedbackList courseId={selectedCourse} topicId={selectedTopic} />
-          </div>
+        ) : (
+          <>
+            {activeTab === "code" && <CodeView topicId={topicId} />}
+            {activeTab === "note" && <NotesView topicId={topicId} />}
+            {activeTab === "feedback" && <FeedbackView courseId={courseId} topicId={topicId} />}
+          </>
         )}
       </div>
     </div>

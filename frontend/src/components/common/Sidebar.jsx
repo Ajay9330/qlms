@@ -8,6 +8,7 @@ import { selectIsSidebarOpen, selectIsLoading } from "../../appstore/slices/uiSl
 import { selectUserRole, selectAuthLoading } from "../../appstore/slices/authSlice";
 import { Loader } from "../utility/Loader";
 import CourseTopicsSidebar from "../courses/CourseTopicSidebar";
+import { selectPopupOpen } from "../../appstore/slices/popupSlice";
 
 export const SideBar = () => {
   const isopen = useSelector(selectIsSidebarOpen);
@@ -15,6 +16,7 @@ export const SideBar = () => {
   const [model, setModel] = useState(false);
   const isAuthLoading = useSelector(selectAuthLoading);
   const isLoading = useSelector(selectIsLoading);
+  const ispopupOpen = useSelector(selectPopupOpen);
 
   const { courseId } = useParams(); // Get courseId from URL
 
@@ -49,16 +51,22 @@ export const SideBar = () => {
             {userRole === "admin" && (
               <>
                 <NavLink className={getNavLinkClasses(isopen)} to="manage-users">
-                  <span className="text-black font-bold material-symbols-outlined">
+                  <span className=" font-bold material-symbols-outlined">
                     people
                   </span>
                   <span className={classNames({ "md:hidden": !isopen })}>Users</span>
                 </NavLink>
                 <NavLink className={getNavLinkClasses(isopen)} to="courses">
-                  <span className="text-black font-bold material-symbols-outlined">
+                  <span className=" font-bold material-symbols-outlined">
                     school
                   </span>
                   <span className={classNames({ "md:hidden": !isopen })}>Courses</span>
+                </NavLink>
+                <NavLink className={getNavLinkClasses(isopen)} to="progress-dashboard">
+                  <span className=" font-bold material-symbols-outlined">
+                    monitering
+                  </span>
+                  <span className={classNames({ "md:hidden": !isopen })}>Analytics</span>
                 </NavLink>
               </>
             )}
@@ -67,16 +75,22 @@ export const SideBar = () => {
             {userRole === "teacher" && (
               <>
                 <NavLink className={getNavLinkClasses(isopen)} to="/courses">
-                  <span className="text-black font-bold material-symbols-outlined">
+                  <span className=" font-bold material-symbols-outlined">
                     school
                   </span>
                   <span className={classNames({ "md:hidden": !isopen })}>Courses</span>
                 </NavLink>
                 <NavLink className={getNavLinkClasses(isopen)} to="/feedbacks">
-                  <span className="text-black font-bold material-symbols-outlined">
-                    person_add
+                  <span className=" font-bold material-symbols-outlined">
+                    forum
                   </span>
                   <span className={classNames({ "md:hidden": !isopen })}>Feedbacks</span>
+                </NavLink>
+                <NavLink className={getNavLinkClasses(isopen)} to="progress-dashboard">
+                  <span className=" font-bold material-symbols-outlined">
+                    monitoring
+                  </span>
+                  <span className={classNames({ "md:hidden": !isopen })}>Analytics</span>
                 </NavLink>
               </>
             )}
@@ -85,13 +99,13 @@ export const SideBar = () => {
             {userRole === "student" && (
               <>
                 <NavLink className={getNavLinkClasses(isopen)} to="/courses">
-                  <span className="text-black font-bold material-symbols-outlined">
+                  <span className=" font-bold material-symbols-outlined">
                     book
                   </span>
                   <span className={classNames({ "md:hidden": !isopen })}>Courses</span>
                 </NavLink>
                 <NavLink className={getNavLinkClasses(isopen)} to="/study">
-                  <span className="text-black font-bold material-symbols-outlined">
+                  <span className=" font-bold material-symbols-outlined">
                     grade
                   </span>
                   <span className={classNames({ "md:hidden": !isopen })}>Study</span>
@@ -106,7 +120,7 @@ export const SideBar = () => {
         </div>
       </div>
 
-      {model && createPortal(<Model close={setModel}>Hi </Model>, document.body)}
+      {(model || ispopupOpen ) && createPortal(<Model close={setModel}> </Model>, document.body)}
     </>
   );
 };

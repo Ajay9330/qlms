@@ -10,4 +10,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface TopicRepository extends JpaRepository<Topic, Long>{
     
     List<Topic> findAllByCourse(Course course);
+    int countByCourse(Course course);
 }

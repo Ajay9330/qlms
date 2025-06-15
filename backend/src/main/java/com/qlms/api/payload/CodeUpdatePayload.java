@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CodeUpdatePayload {
-    private String codeId;
+    private String id;
     private String codeSnippet;
     private String language;
     private String description;

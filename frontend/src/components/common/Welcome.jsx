@@ -62,14 +62,9 @@ const Welcome = () => {
             to="/login"
             className="btn btn-outline md:btn-lg btn-accent"
           >
-            Login
+            Get Started
           </Link>
-          <Link
-            to="/signup"
-            className=" btn-outline btn btn-secondary md:btn-lg"
-          >
-            Signup
-          </Link>
+
         </div>
         </section>
        

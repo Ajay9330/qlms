@@ -3,6 +3,7 @@
     themes: all;
   }
 @plugin "@tailwindcss/typography";
+
   ::-webkit-scrollbar {
     width: 8px;
   }
@@ -30,13 +31,13 @@
       
   }
   .navlinks.active{
-      @apply  font-bold  btn-active bg-neutral ;
+      @apply    bg-accent/30 ;
   }
   .navlinks.navlinks.active span{
-    @apply  text-accent;
+    @apply  text-base-content;
   }
   .navlinks.navlinks span{
-    @apply text-accent;
+    @apply text-base-content;
   }
   
   /* animations */
@@ -65,4 +66,21 @@
   100% {
     color: #2563eb; 
   }
+}
+
+/* In your CSS file */
+.editor-isolated, .editor-isolated * {
+  all: unset;
+  box-sizing: border-box;
+}
+
+.revert-tailwind {
+  &, * {
+    all: revert;
+  }
+}
+div.w-md-editor-content *,div.w-md-editor-content {
+  text-align: revert;
+  list-style: revert;
+  display: revert;
 }
