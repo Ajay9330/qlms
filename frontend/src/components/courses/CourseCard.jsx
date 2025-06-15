@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { GraduationCap, Pencil, ExternalLink, Calendar, Clock } from "lucide-react";
 import { useSelector } from "react-redux";
 import { selectUserRole } from "../../appstore/slices/authSlice";
 import { Link } from "react-router";
+import checklistService from "../../services/checklistService";
 
 const getFallbackImage = (title = "") =>
   `https://picsum.photos/seed/${title
@@ -39,11 +40,30 @@ const CourseCard = ({ course, onEdit = () => {} }) => {
   const isStudent = role === "student";
   const isAdmin = role === "admin";
 
-  const [isComplete, setIsComplete] = useState(course.progress === 100);
-  const progressValue = isComplete ? 100 : course.progress || 0;
+  const [progressValue, setProgressValue] = useState(0);
+  const [loadingProgress, setLoadingProgress] = useState(isStudent);
 
-  const toggleComplete = () => setIsComplete((p) => !p);
+  useEffect(() => {
+    const fetchCompletion = async () => {
+      if (isStudent && course?.id) {
+        setLoadingProgress(true);
+        try {
+          const data = await checklistService.getCourseCompletionPercentage(course.id);
+          setProgressValue(Math.round(data.completionPercentage || 0));
+        } catch {
+          setProgressValue(0);
+        } finally {
+          setLoadingProgress(false);
+        }
+      }
+    };
+    fetchCompletion();
+  }, [isStudent, course?.id]);
+
   const handleEdit = () => onEdit(course);
+
+  // Hide teacher info if teacher is a student
+  const showTeacherInfo = course.teacher?.role !== "STUDENT";
 
   return (
     <div
@@ -52,18 +72,12 @@ const CourseCard = ({ course, onEdit = () => {} }) => {
       role="region"
       aria-label={`Course card for ${course.title}`}
     >
+      {/* Progress bar for students */}
       {isStudent && (
         <div className="flex items-center gap-2 px-4 py-1.5 bg-base-100/80 backdrop-blur-md z-10 rounded-t-2xl">
-          <input
-            type="checkbox"
-            className="checkbox checkbox-success checkbox-sm"
-            checked={isComplete}
-            onChange={toggleComplete}
-            aria-label="Mark course as complete"
-          />
           <progress
             className={`progress flex-grow h-2 ${
-              isComplete ? "progress-success" : "progress-primary"
+              progressValue === 100 ? "progress-success" : "progress-primary"
             }`}
             value={progressValue}
             max="100"
@@ -71,8 +85,8 @@ const CourseCard = ({ course, onEdit = () => {} }) => {
             aria-valuemin={0}
             aria-valuemax={100}
           />
-          <span className="text-xs font-semibold w-10 text-right tabular-nums">
-            {progressValue}%
+          <span className="text-xs font-semibold w-12 text-right tabular-nums">
+            {loadingProgress ? "..." : `${progressValue}%`}
           </span>
         </div>
       )}
@@ -99,22 +113,25 @@ const CourseCard = ({ course, onEdit = () => {} }) => {
           <span className="truncate">{course.title}</span>
         </h2>
 
-        <div className="flex items-center gap-2 text-sm opacity-80 mb-1">
-          <img
-            src={
-              course.teacher.imageURL ||
-              getTeacherFallbackImage(course.teacher.name)
-            }
-            alt={course.teacher.name}
-            className="w-6 h-6 rounded-full object-cover border border-gray-300 shrink-0"
-            loading="lazy"
-          />
-          <span className="truncate" title={course.teacher.name}>
-            {course.teacher.name}
-          </span>
-        </div>
+        {/* Teacher Info (HIDDEN if teacher is a student) */}
+        {showTeacherInfo && (
+          <div className="flex items-center gap-2 text-sm opacity-80 mb-1">
+            <img
+              src={
+                course.teacher.imageURL ||
+                getTeacherFallbackImage(course.teacher.name)
+              }
+              alt={course.teacher.name}
+              className="w-6 h-6 rounded-full object-cover border border-gray-300 shrink-0"
+              loading="lazy"
+            />
+            <span className="truncate" title={course.teacher.name}>
+              {course.teacher.email}
+            </span>
+          </div>
+        )}
 
-        <div className="flex items-center gap-4 text-xs text-gray-500 mb-2">
+        <div className="flex justify-between gap-4 text-xs text-base-content mb-2 badge badge-soft badge-secondary w-full">
           <div
             className="flex items-center gap-1"
             title={`Created on ${new Date(course.createdAt).toLocaleString()}`}
@@ -129,7 +146,7 @@ const CourseCard = ({ course, onEdit = () => {} }) => {
         </div>
 
         <p
-          className="text-xs text-gray-500 line-clamp-2 flex-grow"
+          className=" text-base-content line-clamp-2 flex-grow"
           title={course.description}
         >
           {course.description}
@@ -147,15 +164,14 @@ const CourseCard = ({ course, onEdit = () => {} }) => {
             </button>
           )}
           <Link to={course.id}>
-          <button
-            className="btn btn-sm btn-outline btn-secondary flex items-center gap-1"
-            aria-label={`View course ${course.title}`}
-          >
-            <ExternalLink className="w-4 h-4" />
-            View
-          </button>
+            <button
+              className="btn btn-sm btn-outline btn-secondary flex items-center gap-1"
+              aria-label={`View course ${course.title}`}
+            >
+              <ExternalLink className="w-4 h-4" />
+              View
+            </button>
           </Link>
-
         </div>
       </div>
     </div>

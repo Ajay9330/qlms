@@ -16,7 +16,7 @@ const ForgotPassword = () => {
     if (successMessage) {
       timer = setTimeout(() => {
         navigate('/login');
-      }, 2000); // Redirect after 2 seconds
+      }, 2000);
     }
     return () => clearTimeout(timer);
   }, [successMessage, navigate]);

@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 
 public class NoteUpdatePayload {
-    private String noteId;
+    private String id;
     private String note;
     private String title;
     private Long userId;

@@ -2,11 +2,14 @@ import React, { useEffect, useState } from "react";
 import CourseCard from "./CourseCard";
 import CourseForm from "./CourseForm"; // Reusable form for create/edit
 import courseService from "../../services/courseService";
+import { useSelector } from "react-redux";
+import { selectUserRole } from "../../appstore/slices/authSlice";
 
 const CoursesGrid = () => {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const role = useSelector(selectUserRole);
 
   const [editingCourse, setEditingCourse] = useState(null);
   const [showForm, setShowForm] = useState(false);
@@ -77,9 +80,13 @@ const CoursesGrid = () => {
             <h1 className="text-3xl sm:text-4xl font-bold text-base-content">
               Our Courses
             </h1>
-            <button onClick={openCreateForm} className="btn btn-neutral">
-              Create New Course
-            </button>
+            {
+              role=="admin" &&
+            <button  onClick={openCreateForm} className="btn btn-neutral">
+            Create New Course
+          </button>
+            }
+
           </div>
 
           <section className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 place-items-center">
