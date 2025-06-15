@@ -1,6 +1,6 @@
 // src/config.js
 const config = {
-    API_URL: "http://localhost:8080/api",
+    API_URL: "https://qlms-backend.onrender.com/api",
   };
   
   export default config;
