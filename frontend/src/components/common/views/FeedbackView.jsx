@@ -3,14 +3,19 @@ import feedbackService from "../../../services/feedbackService";
 import { Plus } from "lucide-react";
 import FeedbackCard from "../editor/feedbackCard";
 import FeedbackForm from "../editor/feedbackForm";
+import { useSelector } from "react-redux";
+import { selectUserRole } from "../../../appstore/slices/authSlice";
+
 
 const FeedbackView = ({ courseId, topicId }) => {
   const [feedbacks, setFeedbacks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showAddFeedback, setShowAddFeedback] = useState(false);
+  const userRole=useSelector(selectUserRole);
+  // For reply editing
+  const [editingId, setEditingId] = useState(null);
 
-  // Form state for creating new feedback
   const [feedbackError, setFeedbackError] = useState("");
   const [feedbackSuccess, setFeedbackSuccess] = useState("");
 
@@ -24,9 +29,7 @@ const FeedbackView = ({ courseId, topicId }) => {
     setLoading(true);
     setError(null);
     try {
-      // Pass both courseId and topicId if available
       const res = await feedbackService.getFeedbacksForCurrentUser({ topicId, courseId });
-      // Support both array and object with .feedbacks
       const data = Array.isArray(res.feedbacks)
         ? res.feedbacks
         : Array.isArray(res)
@@ -34,7 +37,6 @@ const FeedbackView = ({ courseId, topicId }) => {
         : [];
       setFeedbacks(data);
     } catch (err) {
-      console.error("Failed to fetch feedback:", err);
       setError("Could not load feedback for this topic.");
     } finally {
       setLoading(false);
@@ -60,15 +62,15 @@ const FeedbackView = ({ courseId, topicId }) => {
     }
   };
 
-  // Placeholder for reply save (implement as needed)
-  const handleSaveReply = (id, replyText) => {
-    setFeedbacks((prev) =>
-      prev.map((fb) =>
-        fb.id === id
-          ? { ...fb, reply: replyText, reply_date: new Date().toISOString().split("T")[0] }
-          : fb
-      )
-    );
+  // Reply Save for teacher
+  const handleSaveReply = async (id, replyText) => {
+    try {
+      await feedbackService.replyToFeedback(id, {reply:replyText});
+      setEditingId(null);
+      fetchFeedbacks();
+    } catch (err) {
+      // Optionally handle error
+    }
   };
 
   if (loading) return <div className="p-4 text-center">Loading Feedback...</div>;
@@ -76,14 +78,17 @@ const FeedbackView = ({ courseId, topicId }) => {
 
   return (
     <div className="h-full">
-      <button
-        className="btn btn-primary my-4"
-        onClick={() => setShowAddFeedback((v) => !v)}
-      >
-        <Plus className="w-4 h-4 mr-2" /> {showAddFeedback ? "Cancel" : "Add Feedback"}
-      </button>
+      {/* Only students can add feedback */}
+      {userRole === "student" && (
+        <button
+          className="btn btn-primary my-4"
+          onClick={() => setShowAddFeedback((v) => !v)}
+        >
+          <Plus className="w-4 h-4 mr-2" /> {showAddFeedback ? "Cancel" : "Add Feedback"}
+        </button>
+      )}
 
-      {showAddFeedback && (
+      {showAddFeedback && userRole === "student" && (
         <FeedbackForm
           onSubmit={handleAddFeedback}
           loading={false}
@@ -97,9 +102,7 @@ const FeedbackView = ({ courseId, topicId }) => {
       )}
 
       <div className="mx-auto max-w-7xl p-6 bg-base-200 rounded-box shadow-xl">
-        <h2 className="text-4xl font-semibold mb-8 text-center text-primary flex items-center justify-center gap-3">
-          All Student Feedback
-        </h2>
+
         {feedbacks.length === 0 ? (
           <div className="alert alert-info shadow-lg">
             <span>No feedback available yet.</span>
@@ -110,6 +113,10 @@ const FeedbackView = ({ courseId, topicId }) => {
               <FeedbackCard
                 key={fb.id}
                 feedbackObj={fb}
+                userRole={userRole}
+                isEditing={editingId === fb.id}
+                onEdit={() => setEditingId(fb.id)}
+                onCancel={() => setEditingId(null)}
                 onSaveReply={(replyText) => handleSaveReply(fb.id, replyText)}
               />
             ))}

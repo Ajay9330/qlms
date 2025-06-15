@@ -91,7 +91,7 @@ const NoteEditor = ({
   }
 
   return (
-    <div className="flex flex-col h-[75vh] gap-4 bg-base-100 rounded-lg text-base-content">
+    <div className="flex  flex-col h-[75vh] gap-4 bg-base-300 rounded-lg text-base-content">
       {/* --- Top Row Header --- */}
       <div className="flex flex-wrap items-start gap-4 justify-between px-4 pt-4">
         <div className="flex items-center gap-4">
@@ -149,7 +149,7 @@ const NoteEditor = ({
         <MDEditor
           value={note}
           onChange={(val) => { setNote(val || ""); setIsEdited(true); }}
-          height="100%"
+          height={400}
           autoFocus={isNew}
           visibleDragbar={false}
           // Set to preview-only mode if the user cannot edit

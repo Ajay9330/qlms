@@ -117,7 +117,7 @@ public class FeedbackService {
         return new GetFeedbacksResponse(200, feedbacks, "Successfully retrieved...");
     }
 
-    public List<Feedback> getAllFeedbacksForCurrentUser(HttpServletRequest request, Long topicId, Long courseId) {
+    public List<Feedback> getAllFeedbacksForCurrentUser(HttpServletRequest request, Long topicId, String courseId) {
         String accessToken = jwtUtil.getAccessTokenFromRequest(request);
         String email = jwtUtil.extractEmail(accessToken);
         User user = userRepo.findByEmail(email)

@@ -31,6 +31,7 @@ public class FeedbackController {
     @Autowired
     private FeedbackService feedbackService;
 
+    @PreAuthorize("hasRole('STUDENT')")
     @PostMapping("/create/{topicId}")
     public ResponseEntity<CreateFeedbackResponse> addFeedback(@PathVariable Long topicId, @RequestBody FeedbackCreatePayload payload, HttpServletRequest request) {
         var response = feedbackService.createFeedback(topicId, payload, request);
@@ -70,7 +71,7 @@ public class FeedbackController {
 @GetMapping("/my")
 public ResponseEntity<GetFeedbacksResponse> getFeedbacksForCurrentUser(
         @RequestParam(required = false) Long topicId,
-        @RequestParam(required = false) Long courseId,
+        @RequestParam(required = false) String courseId,
         HttpServletRequest request) {
     List<Feedback> feedbacks = feedbackService.getAllFeedbacksForCurrentUser(request, topicId, courseId);
     GetFeedbacksResponse response = new GetFeedbacksResponse(
