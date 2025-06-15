@@ -11,8 +11,8 @@ import {
   Cell,
   LineChart,
   Line,
-  PieChart,
-  Pie,
+  AreaChart,
+  Area,
 } from 'recharts';
 
 // Chart colors
@@ -51,29 +51,13 @@ const CustomXAxisTick = ({ x, y, payload }) => {
   );
 };
 
-// Custom label for PieChart to show all, including 0%
-const renderCustomPieLabel = ({ name, percent, value }) =>
-  `${name} (${value === 0.01 ? 0 : value}%)`;
-
-// For PieChart only: replace 0% with 0.01 to force a tiny slice
-function getPieData(data) {
-  return data.map(d =>
-    d.completionPercentage === 0
-      ? { ...d, completionPercentage: 0.01 }
-      : d
-  );
-}
-
 const StudentProgressCharts = ({ data }) => {
-  // Prepare pie data
-  const pieData = getPieData(data);
-
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 ">
       {/* 1. Vertical Bar Chart */}
       <div>
         <h3 className="font-bold mb-2">Bar Chart</h3>
-        <ResponsiveContainer width="100%" height={300}>
+        <ResponsiveContainer width="100%" height={400}>
           <BarChart
             data={data}
             margin={{ top: 5, right: 30, left: 20, bottom: 80 }}
@@ -106,13 +90,15 @@ const StudentProgressCharts = ({ data }) => {
         </ResponsiveContainer>
       </div>
 
-      {/* 2. Line Chart */}
+
+
+      {/* 3. Area Chart (replaces Pie Chart) */}
       <div>
-        <h3 className="font-bold mb-2">Line Chart</h3>
-        <ResponsiveContainer width="100%" height={300}>
-          <LineChart
+        <h3 className="font-bold mb-2">Area Chart</h3>
+        <ResponsiveContainer width="100%" height={350}>
+          <AreaChart
             data={data}
-            margin={{ top: 5, right: 30, left: 20, bottom: 80 }}
+            margin={{ top: 5, right: 30, left: 20, bottom: 40 }}
           >
             <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.5} />
             <XAxis
@@ -128,36 +114,16 @@ const StudentProgressCharts = ({ data }) => {
             />
             <Tooltip content={<CustomTooltip />} />
             <Legend verticalAlign="top" />
-            <Line type="monotone" dataKey="completionPercentage" name="Completion" stroke="#3abff8" strokeWidth={3} activeDot={{ r: 8 }} />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-
-      {/* 3. Pie Chart */}
-      <div>
-        <h3 className="font-bold mb-2">Pie Chart</h3>
-        <ResponsiveContainer width="100%" height={300}>
-          <PieChart>
-            <Tooltip content={<CustomTooltip />} />
-            <Legend verticalAlign="bottom" />
-            <Pie
-              data={pieData}
+            <Area
+              type="monotone"
               dataKey="completionPercentage"
-              nameKey="courseTitle"
-              cx="50%"
-              cy="50%"
-              outerRadius={90}
-              label={renderCustomPieLabel}
-              labelLine={true}
-            >
-              {pieData.map((entry, index) => (
-                <Cell
-                  key={`cell-pie-${index}`}
-                  fill={COLORS[index % COLORS.length]}
-                />
-              ))}
-            </Pie>
-          </PieChart>
+              name="Completion"
+              stroke="#3abff8"
+              fill="#3abff8"
+              fillOpacity={0.2}
+              activeDot={{ r: 8 }}
+            />
+          </AreaChart>
         </ResponsiveContainer>
       </div>
     </div>
