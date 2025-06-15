@@ -87,22 +87,27 @@ public class FeedbackService {
         return new CreateFeedbackResponse(200, feedback, "Retrieved successfully...");
     }
 
-    public CreateFeedbackResponse replyToFeedback(String feedbackId, FeedbackReplyPayload payload) {
+    public CreateFeedbackResponse replyToFeedback(String feedbackId, FeedbackReplyPayload payload, HttpServletRequest request) {
         Feedback existingFeedback = this.getFeedback(feedbackId);
         Topic topic = existingFeedback.getTopic();
         Course course = topic.getCourse();
-        User teacher  = course.getTeacher();
-
-        if (!teacher.getId().equals(payload.getTeacherId())) {
+        User teacher = course.getTeacher();
+    
+        // Get the user (teacher) from the JWT token in the request
+        User currentUser = jwtUtil.getUserFromRequest(request);
+    
+        // Check if the current user is the teacher for this course
+        if (!teacher.getId().equals(currentUser.getId())) {
             return new CreateFeedbackResponse(403, null, "Not valid user to reply...");
         }
-
+    
         existingFeedback.setReply(payload.getReply());
         existingFeedback.setRepliedAt(LocalDateTime.now());
         feedbackRepo.save(existingFeedback);
-
+    
         return new CreateFeedbackResponse(200, existingFeedback, "Replied successfully...");
     }
+    
 
 
     public GetFeedbacksResponse getAllFeedbacksForTeacher(Long topicId, HttpServletRequest request) {

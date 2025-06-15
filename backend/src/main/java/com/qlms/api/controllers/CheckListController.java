@@ -1,5 +1,8 @@
 package com.qlms.api.controllers;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +19,7 @@ import com.qlms.api.payload.MarkCheckedPayload;
 import com.qlms.api.response.CreateCheckListResponse;
 import com.qlms.api.response.GetListOfCheckLists;
 import com.qlms.api.service.ChecklistService;
+import com.qlms.api.utils.JwtUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -23,6 +27,9 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api/checklist")
 public class CheckListController {
     
+    @Autowired 
+    private JwtUtil jwtUtil;
+
     @Autowired
     private ChecklistService checklistService;
 
@@ -48,5 +55,22 @@ public class CheckListController {
         return new ResponseEntity<GetListOfCheckLists>(response, HttpStatus.OK);
     }
 
+    @GetMapping("/completion-percentage/{courseId}")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ResponseEntity<Map<String, Object>> getCourseCompletionPercentage(
+            @PathVariable String courseId,
+            HttpServletRequest request) {
 
+        // Get the user ID from the JWT/request
+        Long userId = jwtUtil.getUserFromRequest(request).getId();
+
+        double percentage = checklistService.calculateCompletionPercentage(userId, courseId);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("courseId", courseId);
+        response.put("userId", userId);
+        response.put("completionPercentage", percentage);
+
+        return ResponseEntity.ok(response);
+    }
 }

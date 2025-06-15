@@ -1,11 +1,14 @@
 package com.qlms.api.service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.qlms.api.model.Code;
+import com.qlms.api.model.Role;
 import com.qlms.api.model.Topic;
 import com.qlms.api.model.User;
 import com.qlms.api.payload.CodeCreatePayload;
@@ -107,34 +110,52 @@ public class CodeService {
         return new CreateCodeResponse(200, existingCode, "Successfully Updated");
     }
 
-    public GetListOfCodes getCodesWithFilters(Long userId, Long topicId) {
-        try {
-            List<Code> codes;
-            
-            if (userId != null && topicId != null) {
-                User user = userRepo.findById(userId)
-                    .orElseThrow(() -> new RuntimeException("User not found"));
-                Topic topic = topicRepo.findById(topicId)
-                    .orElseThrow(() -> new RuntimeException("Topic not found"));
-                codes = codeRepo.findAllByUserAndTopic(user, topic);
-            } 
-            else if (userId != null) {
-                User user = userRepo.findById(userId)
-                    .orElseThrow(() -> new RuntimeException("User not found"));
-                codes = codeRepo.findAllByUser(user);
-            }
-            else if (topicId != null) {
-                Topic topic = topicRepo.findById(topicId)
-                    .orElseThrow(() -> new RuntimeException("Topic not found"));
-                codes = codeRepo.findAllByTopic(topic);
-            }
-            else {
-                codes = codeRepo.findAll();
-            }
-
-            return new GetListOfCodes(200, codes, "Retrieved Successfully");
-        } catch (Exception e) {
-            return new GetListOfCodes(400, null, "Error: " + e.getMessage());
+public GetListOfCodes getCodesWithFilters(Long userId, Long topicId) {
+    try {
+        List<Code> codes = new ArrayList<>();
+        Topic topic = null;
+        if (topicId != null) {
+            topic = topicRepo.findById(topicId)
+                .orElseThrow(() -> new RuntimeException("Topic not found"));
         }
+        if (userId != null) {
+            User user = userRepo.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+            Role role = user.getRole();
+            if (role == Role.STUDENT) {
+                if (topic != null) {
+                    codes.addAll(codeRepo.findAllByUserAndTopic(user, topic));
+                    User teacher = topic.getCourse().getTeacher();
+                    if (teacher != null) {
+                        codes.addAll(codeRepo.findAllByUserAndTopic(teacher, topic));
+                    }
+                } else {
+                    codes.addAll(codeRepo.findAllByUser(user));
+                    codes.addAll(codeRepo.findAllByUserRole(Role.TEACHER));
+                }
+            } else if (role == Role.TEACHER) {
+                if (topic != null) {
+                    codes.addAll(codeRepo.findAllByUserRoleAndTopic(Role.TEACHER, topic));
+                } else {
+                    codes.addAll(codeRepo.findAllByUserRole(Role.TEACHER));
+                }
+            } else {
+                if (topic != null) {
+                    codes = codeRepo.findAllByTopic(topic);
+                } else {
+                    codes = codeRepo.findAll();
+                }
+            }
+        } else if (topic != null) {
+            codes = codeRepo.findAllByTopic(topic);
+        } else {
+            codes = codeRepo.findAll();
+        }
+        codes = codes.stream().distinct().collect(Collectors.toList());
+        return new GetListOfCodes(200, codes, "Retrieved Successfully");
+    } catch (Exception e) {
+        return new GetListOfCodes(400, null, "Error: " + e.getMessage());
     }
+}
+
 }

@@ -45,16 +45,20 @@ public class FeedbackController {
     
     @GetMapping("/{topicId}")
     @PreAuthorize("hasRole('STUDENT')")
-    public ResponseEntity<CreateFeedbackResponse> getFeedbackForUser(@PathVariable Long topicId, HttpServletRequest request) {
+    public ResponseEntity<CreateFeedbackResponse> getFeedbackForStudent(@PathVariable Long topicId, HttpServletRequest request) {
         var response = feedbackService.getFeedbackOfUser(topicId, request);
         return new ResponseEntity<CreateFeedbackResponse>(response, HttpStatus.OK);
     }
 
     @PutMapping("/reply/{id}")
-    public ResponseEntity<CreateFeedbackResponse> replyToFeedback(@PathVariable String id, FeedbackReplyPayload payload) {
-        var response = feedbackService.replyToFeedback(id, payload);
-        return new ResponseEntity<CreateFeedbackResponse>(response, HttpStatus.OK);
+    public ResponseEntity<CreateFeedbackResponse> replyToFeedback(
+            @PathVariable String id,
+            @RequestBody FeedbackReplyPayload payload,
+            HttpServletRequest request) {
+        var response = feedbackService.replyToFeedback(id, payload, request);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
+    
 
     @GetMapping("/all/{topicId}")
     @PreAuthorize("hasRole('TEACHER')")
@@ -64,7 +68,7 @@ public class FeedbackController {
     }
    
 @GetMapping("/my")
-public ResponseEntity<GetFeedbacksResponse> getFeedbacksForCurrentTeacher(
+public ResponseEntity<GetFeedbacksResponse> getFeedbacksForCurrentUser(
         @RequestParam(required = false) Long topicId,
         @RequestParam(required = false) Long courseId,
         HttpServletRequest request) {

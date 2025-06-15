@@ -14,7 +14,8 @@ const FeedbackView = ({ courseId, topicId }) => {
   const [feedbackError, setFeedbackError] = useState("");
   const [feedbackSuccess, setFeedbackSuccess] = useState("");
 
-  const fetchFeedbacks = () => {
+  // Fetch feedbacks for the current user (teacher or student)
+  const fetchFeedbacks = async () => {
     if (!topicId) {
       setFeedbacks([]);
       setLoading(false);
@@ -22,21 +23,29 @@ const FeedbackView = ({ courseId, topicId }) => {
     }
     setLoading(true);
     setError(null);
-    feedbackService
-      .getFeedbacksByTopicId(topicId)
-      .then((res) => setFeedbacks(res.feedbacks || res || []))
-      .catch((err) => {
-        console.error("Failed to fetch feedback:", err);
-        setError("Could not load feedback for this topic.");
-      })
-      .finally(() => setLoading(false));
+    try {
+      // Pass both courseId and topicId if available
+      const res = await feedbackService.getFeedbacksForCurrentUser({ topicId, courseId });
+      // Support both array and object with .feedbacks
+      const data = Array.isArray(res.feedbacks)
+        ? res.feedbacks
+        : Array.isArray(res)
+        ? res
+        : [];
+      setFeedbacks(data);
+    } catch (err) {
+      console.error("Failed to fetch feedback:", err);
+      setError("Could not load feedback for this topic.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     setShowAddFeedback(false);
     fetchFeedbacks();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [topicId]);
+  }, [topicId, courseId]);
 
   const handleAddFeedback = async ({ feedback, rating }) => {
     setFeedbackError("");

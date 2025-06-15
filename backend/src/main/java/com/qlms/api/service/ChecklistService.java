@@ -11,6 +11,8 @@ import com.qlms.api.model.User;
 import com.qlms.api.payload.MarkCheckedPayload;
 import com.qlms.api.model.Topic;
 import com.qlms.api.repository.ChecklistRepository;
+import com.qlms.api.repository.TopicRepository;
+import com.qlms.api.repository.UserRepository;
 import com.qlms.api.response.CreateCheckListResponse;
 import com.qlms.api.response.GetListOfCheckLists;
 import com.qlms.api.utils.JwtUtil;
@@ -19,6 +21,12 @@ import jakarta.servlet.http.HttpServletRequest;
 
 @Service
 public class ChecklistService {
+
+    @Autowired
+    private UserRepository userRepo;
+
+    @Autowired
+    private TopicRepository topicRepo;
     
     @Autowired
     private ChecklistRepository checklistRepo;
@@ -69,4 +77,19 @@ public class ChecklistService {
         return new GetListOfCheckLists(200, result, "Successfully retrieved...");
     }
 
+    
+    public double calculateCompletionPercentage(Long userId, String courseId) {
+        // Fetch the User by ID
+        User user = userRepo.findById(userId)
+            .orElseThrow(() -> new RuntimeException("User not found"));
+    
+        Course course = courseService.getCourse(courseId);
+    
+        int totalTopics = topicRepo.countByCourse(course);
+        if (totalTopics == 0) return 0.0;
+    
+        int checkedTopics = checklistRepo.countByUserAndCourse(user, course);
+    
+        return (checkedTopics * 100.0) / totalTopics;
+    }
 }

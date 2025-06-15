@@ -26,14 +26,14 @@ public class TopicController {
     private TopicService topicService;
 
     @PostMapping("/create")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public ResponseEntity<CreateTopicResponse> addTopic(@RequestBody TopicCreatePayload payload) {
         var response = topicService.createTopic(payload);
         return new ResponseEntity<CreateTopicResponse>(response, HttpStatus.CREATED);
     }
 
     @PutMapping("/update/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public ResponseEntity<CreateTopicResponse> updateTopic(@PathVariable Long id,
             @RequestBody TopicCreatePayload payload) {
         var response = topicService.updateTopic(id, payload);
