@@ -62,6 +62,12 @@ export const SideBar = () => {
                   </span>
                   <span className={classNames({ "md:hidden": !isopen })}>Courses</span>
                 </NavLink>
+                <NavLink className={getNavLinkClasses(isopen)} to="progress-dashboard">
+                  <span className=" font-bold material-symbols-outlined">
+                    monitering
+                  </span>
+                  <span className={classNames({ "md:hidden": !isopen })}>Analytics</span>
+                </NavLink>
               </>
             )}
 
@@ -76,9 +82,15 @@ export const SideBar = () => {
                 </NavLink>
                 <NavLink className={getNavLinkClasses(isopen)} to="/feedbacks">
                   <span className=" font-bold material-symbols-outlined">
-                    person_add
+                    forum
                   </span>
                   <span className={classNames({ "md:hidden": !isopen })}>Feedbacks</span>
+                </NavLink>
+                <NavLink className={getNavLinkClasses(isopen)} to="progress-dashboard">
+                  <span className=" font-bold material-symbols-outlined">
+                    monitoring
+                  </span>
+                  <span className={classNames({ "md:hidden": !isopen })}>Analytics</span>
                 </NavLink>
               </>
             )}

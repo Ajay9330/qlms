@@ -1,6 +1,7 @@
 package com.qlms.api.controllers;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,5 +73,10 @@ public class CheckListController {
         response.put("completionPercentage", percentage);
 
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/student-progress")
+    public List<Map<String, Object>> getAllStudentProgress() {
+        return checklistService.getAllStudentProgress();
     }
 }

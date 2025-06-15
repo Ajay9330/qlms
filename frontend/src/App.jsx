@@ -26,6 +26,7 @@ import CoursesLayout from "./components/courses/CoursesLayout";
 import PasswordReset from "./components/common/PasswordReset";
 import NotesCodeDashboard from "./components/NotesCodeDashboard";
 import ForgotPassword from "./components/common/ForgotPassword";
+import TeacherProgressDashboard from "./progress/TeacherPogressDashobard";
 
 
 function App() {
@@ -63,7 +64,7 @@ function App() {
       <Loader/>
     );
   }
-
+  const isTeacherOrAdmin = userRole === "teacher" || userRole === "admin";
   return (
     <div className=" min-h-screen">
       <div className="absolute top-0 left-0 -z-10 ">
@@ -76,7 +77,10 @@ function App() {
           <Route path="login" element={!userRole ? <Login /> : <Navigate to="/" replace />} />
           <Route path="forgot-password" element={!userRole ?<ForgotPassword/> : <Navigate to="/" replace />} />
           <Route path="reset-password" element={<PasswordReset />} />
-
+          <Route 
+            path="progress-dashboard" 
+            element={isTeacherOrAdmin ? <TeacherProgressDashboard /> : <Navigate to="/" replace />} 
+          />
 
           <Route path="manage-users" element={userRole === "admin" ? <ManageUsers />  : <Navigate to="/" replace />} />
           <Route

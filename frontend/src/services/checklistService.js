@@ -34,6 +34,18 @@ const checklistService = {
     const response = await apiClient.get(`/checklist/completion-percentage/${courseId}`);
     return response.data;
   },
+  getTeacherDashboardData: async () => {
+    try {
+      const response = await apiClient.get('/checklist/student-progress');
+      // The response.data will be the array of student progress objects
+      return response.data;
+    } catch (error) {
+      // Log the error and re-throw it so the component can handle it
+      console.error("Error fetching teacher dashboard data:", error);
+      throw new Error("Could not load dashboard data from the server.");
+    }
+  },
+  
 };
 
 export default checklistService;
