@@ -5,7 +5,7 @@ import { logout, selectIsAuthenticated, selectIsProfileCompleted, selectUserImag
 import { Link } from "react-router";
 import { Loader } from "../utility/Loader";
 import authService from "../../services/authService";
-
+import logo from '../../assets/qlms_logo.png';
 export const Header = () => {
   const dispatch = useDispatch();
   const isDark = useSelector(selectIsDark); 
@@ -57,8 +57,8 @@ export const Header = () => {
         </svg>
         </label>
         }
-        <div className="flex-1 p-2">
-          <Link className="btn text-xl" to='/'>QLMS</Link>
+        <div className="flex-1 px-2">
+          <Link className="" to='/'><img className="h-12" src={logo} alt="" srcset="" /></Link>
         </div>
         <div className="flex gap-2">
           <label className="btn btn-circle swap swap-rotate">

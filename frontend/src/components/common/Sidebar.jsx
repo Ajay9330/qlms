@@ -31,6 +31,7 @@ export const SideBar = () => {
 
       <div className="flex flex-col h-full bg-base-100">
         <div className="flex flex-col pb-2">
+          { userRole !="admin" &&
           <button
             onClick={() => setModel(true)}
             className={classNames(
@@ -42,6 +43,7 @@ export const SideBar = () => {
               add
             </span>
           </button>
+          }
           <ul
             className={classNames("flex-col flex gap-2 mt-4", {
               "mx-2": isopen,
@@ -64,7 +66,7 @@ export const SideBar = () => {
                 </NavLink>
                 <NavLink className={getNavLinkClasses(isopen)} to="progress-dashboard">
                   <span className=" font-bold material-symbols-outlined">
-                    monitering
+                    monitoring
                   </span>
                   <span className={classNames({ "md:hidden": !isopen })}>Analytics</span>
                 </NavLink>
