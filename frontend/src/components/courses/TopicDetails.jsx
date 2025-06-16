@@ -148,6 +148,8 @@ const TopicDetail = () => {
           </div>
         </div>
         <div className="flex items-center gap-4">
+          { userRole !="admin" &&
+          <>
           <button
             className="btn btn-ghost btn-xs btn-soft flex items-center gap-1"
             title="Add Notes"
@@ -169,6 +171,8 @@ const TopicDetail = () => {
           >
             <Eye size={18} /> <span className="hidden sm:inline">View</span>
           </button>
+          </>
+          }
           {!editMode && canEdit && (
             <button
               className="btn btn-primary btn-sm btn-soft flex items-center gap-1"
